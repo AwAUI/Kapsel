@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kapsel.Core/Kapsel.Core.csproj" />
+    <Project Path="src/Kapsel.Desktop/Kapsel.Desktop.csproj" />
+    <Project Path="src/Kapsel.Cli/Kapsel.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kapsel.Tests/Kapsel.Tests.csproj" />
+  </Folder>
+</Solution>

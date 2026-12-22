@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "projects": { "desktop": { "path": "src/Kapsel.Desktop/Kapsel.Desktop.csproj", "framework": "net10.0" } },
+  "product": {
+    "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.4", "publisher": "AwA",
+    "icon": "src/Kapsel.Desktop/Assets/Kapsel.png"
+  },
+  "publish": { "configuration": "Release", "mode": "selfContained" },
+  "components": [{ "id": "help", "name": "离线帮助", "source": "extras/help", "destination": "help" }],
+  "targets": [
+    {
+      "format": "setupExe", "rid": "win-x64", "appId": "com.awaui.kapsel.setup",
+      "scope": "currentUser", "allowDirectoryChange": true,
+      "components": { "help": "selected" }, "tasks": { "desktopShortcut": "unselected" }
+    },
+    {
+      "format": "setupExe", "rid": "win-arm64", "appId": "com.awaui.kapsel.setup.arm64",
+      "scope": "currentUser", "allowDirectoryChange": true,
+      "components": { "help": "selected" }, "tasks": { "desktopShortcut": "unselected" }
+    },
+    {
+      "format": "msix", "rid": "win-x64", "include": ["help"], "signingProfile": "windows-release",
+      "identity": { "name": "com.awaui.kapsel", "publisher": "CN=AwA", "version": "1.0.1.0" }
+    },
+    {
+      "format": "msix", "rid": "win-arm64", "include": ["help"], "signingProfile": "windows-release",
+      "identity": { "name": "com.awaui.kapsel", "publisher": "CN=AwA", "version": "1.0.1.0" }
+    }
+  ]
+}

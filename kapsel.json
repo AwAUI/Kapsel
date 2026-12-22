@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "projects": { "desktop": { "path": "src/Kapsel.Desktop/Kapsel.Desktop.csproj", "framework": "net10.0" } },
+  "product": { "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.4", "publisher": "AwA" },
+  "publish": { "configuration": "Release", "mode": "selfContained" },
+  "components": [],
+  "targets": [
+    { "format": "portableExe", "rid": "win-x64", "include": [] },
+    { "format": "portableZip", "rid": "win-x64", "include": [] },
+    { "format": "portableExe", "rid": "win-arm64", "include": [] },
+    { "format": "portableZip", "rid": "win-arm64", "include": [] },
+    { "format": "macZip", "rid": "osx-arm64", "include": [] },
+    { "format": "macZip", "rid": "osx-x64", "include": [] },
+    { "format": "macZip", "rid": "osx-universal", "include": [] },
+    { "format": "tarGz", "rid": "linux-x64", "include": [] },
+    { "format": "tarGz", "rid": "linux-arm64", "include": [] }
+  ]
+}

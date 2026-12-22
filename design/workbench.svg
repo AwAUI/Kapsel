@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="816" viewBox="0 0 1320 816" role="img" aria-labelledby="title desc">
+<title id="title">Kapsel · 安装体验工作台</title>
+<desc id="desc">Windows 安装版配置。主程序必装，离线帮助默认选中，创建桌面快捷方式默认不选。右侧汇总三项选择，估算占用 60 MB。</desc>
+<style>text{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1320" height="816" rx="0" fill="#F6F8FA" stroke="none"/>
+<rect x="210" y="0" width="1110" height="816" rx="0" fill="#FFF" stroke="none"/>
+<path d="M210 0V816" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="22" y="23" width="34" height="34" rx="10" fill="#2457C5" stroke="none"/>
+<path d="M30 36l9-5 9 5v9l-9 5-9-5zM30 36l9 5 9-5M39 41v9" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="67" y="48" font-size="22" font-weight="700" fill="#1C2433" text-anchor="start">Kapsel</text>
+<rect x="14" y="86" width="182" height="64" rx="10" fill="#FFF" stroke="#DFE4EB"/>
+<text x="28" y="112" font-size="17" font-weight="650" fill="#1C2433" text-anchor="start">Leaf</text>
+<text x="28" y="133" font-size="13" font-weight="450" fill="#536276" text-anchor="start">1.4.0   /   Release</text>
+<path d="M167 114l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 188)">
+<path d="M1 4h7l2 3h9v12H1z" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="64" y="204" font-size="15" font-weight="450" fill="#536276" text-anchor="start">项目信息</text>
+<g transform="translate(30 236)">
+<path d="M1 3h7v7H1zM12 3h7v7h-7zM1 13h7v7H1zM12 13h7v7h-7z" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="64" y="252" font-size="15" font-weight="450" fill="#536276" text-anchor="start">打包目标</text>
+<rect x="14" y="274" width="182" height="42" rx="8" fill="#EAF0FF" stroke="none"/>
+<g transform="translate(30 284)">
+<path d="M3 4h14v15H3zM7 8h6M7 13l2 2 4-5" fill="none" stroke="#2457C5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="64" y="300" font-size="15" font-weight="600" fill="#2457C5" text-anchor="start">安装体验</text>
+<g transform="translate(30 332)">
+<path d="M10 1l8 3v6q0 7-8 10Q2 17 2 10V4zM7 10l2 2 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="64" y="348" font-size="15" font-weight="450" fill="#536276" text-anchor="start">签名与更新</text>
+<g transform="translate(30 380)">
+<path d="M2 10a8 8 0 1 1 2 6M2 5v5h5M10 6v5l4 2" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="64" y="396" font-size="15" font-weight="450" fill="#536276" text-anchor="start">构建记录</text>
+<path d="M22 746h166" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="783" font-size="14" font-weight="500" fill="#536276" text-anchor="start">Windows  ·  x64</text>
+<text x="244" y="51" font-size="24" font-weight="650" fill="#1C2433" text-anchor="start">安装体验</text>
+<text x="244" y="80" font-size="15" font-weight="400" fill="#536276" text-anchor="start">设置安装者可以选择的内容，并在右侧试用安装流程。</text>
+<rect x="1168" y="31" width="116" height="34" rx="17" fill="#EBF8F2" stroke="none"/>
+<path d="M1185 48l4 4 7-8" fill="none" stroke="#117152" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1206" y="53" font-size="13" font-weight="550" fill="#117152" text-anchor="start">方案已保存</text>
+<rect x="244" y="105" width="352" height="40" rx="10" fill="#F0F2F6" stroke="none"/>
+<rect x="248" y="109" width="126" height="32" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="311" y="130" font-size="14" font-weight="600" fill="#2457C5" text-anchor="middle">安装版 EXE</text>
+<text x="433" y="130" font-size="14" font-weight="450" fill="#536276" text-anchor="middle">绿色 EXE</text>
+<text x="539" y="130" font-size="14" font-weight="450" fill="#536276" text-anchor="middle">MSIX</text>
+<rect x="1124" y="108" width="160" height="34" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="1139" y="130" font-size="14" font-weight="500" fill="#1C2433" text-anchor="start">Windows  /  x64</text>
+<path d="M1261 123l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 165h1040" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="207" font-size="18" font-weight="650" fill="#1C2433" text-anchor="start">安装位置</text>
+<text x="244" y="250" font-size="15" font-weight="500" fill="#1C2433" text-anchor="start">安装范围</text>
+<rect x="357" y="228" width="173" height="34" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="369" y="250" font-size="14" font-weight="400" fill="#1C2433" text-anchor="start">仅当前用户</text>
+<path d="M507 243l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="599" y="236" width="18" height="18" rx="5" fill="#2457C5" stroke="none"/>
+<path d="M603 245l3.5 3.5 6.5-7" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="628" y="250" font-size="14" font-weight="400" fill="#1C2433" text-anchor="start">允许更改安装目录</text>
+<path d="M244 289h604" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="331" font-size="18" font-weight="650" fill="#1C2433" text-anchor="start">安装组件</text>
+<rect x="732" y="305" width="116" height="35" rx="8" fill="#FFF" stroke="#DFE4EB"/>
+<text x="790.0" y="327.5" font-size="14" font-weight="600" fill="#1C2433" text-anchor="middle">＋ 添加组件</text>
+<rect x="244" y="359" width="604" height="157" rx="10" fill="#FFF" stroke="#DFE4EB"/>
+<rect x="245" y="360" width="602" height="39" rx="9" fill="#F6F8FA" stroke="none"/>
+<rect x="245" y="384" width="602" height="15" rx="0" fill="#F6F8FA" stroke="none"/>
+<text x="262" y="385" font-size="13" font-weight="500" fill="#536276" text-anchor="start">内容</text>
+<text x="533" y="385" font-size="13" font-weight="500" fill="#536276" text-anchor="start">占用空间</text>
+<text x="661" y="385" font-size="13" font-weight="500" fill="#536276" text-anchor="start">安装策略</text>
+<path d="M244 400h604" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="262" y="435" font-size="15" font-weight="500" fill="#1C2433" text-anchor="start">Leaf 主程序</text>
+<text x="589" y="435" font-size="14" font-weight="450" fill="#536276" text-anchor="end">48 MB</text>
+<rect x="661" y="412" width="168" height="34" rx="7" fill="#F6F8FA" stroke="none"/>
+<text x="673" y="434" font-size="14" font-weight="500" fill="#536276" text-anchor="start">必装</text>
+<rect x="803" y="427" width="11" height="9" rx="2" fill="none" stroke="#667488"/>
+<path d="M805 426v-3a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#667488" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 458h604" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="262" y="493" font-size="15" font-weight="500" fill="#1C2433" text-anchor="start">离线帮助</text>
+<text x="589" y="493" font-size="14" font-weight="450" fill="#536276" text-anchor="end">12 MB</text>
+<rect x="661" y="470" width="168" height="34" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="673" y="492" font-size="14" font-weight="400" fill="#1C2433" text-anchor="start">默认选中</text>
+<path d="M806 485l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="545" font-size="14" font-weight="400" fill="#536276" text-anchor="start">取消离线帮助可节省约 12 MB 安装空间。</text>
+<path d="M244 576h604" fill="none" stroke="#DFE4EB" stroke-width="1"/>
+<text x="244" y="618" font-size="18" font-weight="650" fill="#1C2433" text-anchor="start">附加任务</text>
+<text x="244" y="661" font-size="15" font-weight="500" fill="#1C2433" text-anchor="start">创建桌面快捷方式</text>
+<rect x="661" y="639" width="168" height="34" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="673" y="661" font-size="14" font-weight="400" fill="#1C2433" text-anchor="start">默认不选</text>
+<path d="M806 654l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="693" font-size="14" font-weight="400" fill="#536276" text-anchor="start">在“附加任务”页提供此选项，由安装者决定。</text>
+<rect x="877" y="192" width="407" height="514" rx="14" fill="#F6F8FA" stroke="#DFE4EB"/>
+<text x="901" y="229" font-size="17" font-weight="650" fill="#1C2433" text-anchor="start">安装预览</text>
+<text x="1261" y="229" font-size="14" font-weight="550" fill="#2457C5" text-anchor="end">恢复默认</text>
+<text x="901" y="255" font-size="13" font-weight="400" fill="#536276" text-anchor="start">试选只影响预览，实际样式以安装器为准。</text>
+<rect x="899" y="277" width="363" height="405" rx="10" fill="#FFF" stroke="#DFE4EB"/>
+<text x="920" y="309" font-size="14" font-weight="500" fill="#536276" text-anchor="start">Leaf 1.4.0 · 首次安装</text>
+<path d="M899 326h363" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="920" y="363" font-size="20" font-weight="650" fill="#1C2433" text-anchor="start">安装选项概览</text>
+<rect x="920" y="381" width="320" height="34" rx="7" fill="#FFF" stroke="#DFE4EB"/>
+<text x="932" y="403" font-size="14" font-weight="400" fill="#1C2433" text-anchor="start">推荐</text>
+<path d="M1217 396l4 4 4-4" fill="none" stroke="#536276" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="920" y="438" width="18" height="18" rx="5" fill="#94A1B5" stroke="none"/>
+<path d="M924 447l3.5 3.5 6.5-7" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="948" y="452" font-size="14" font-weight="450" fill="#536276" text-anchor="start">主程序（必装）</text>
+<text x="1240" y="452" font-size="14" font-weight="400" fill="#536276" text-anchor="end">48 MB</text>
+<rect x="920" y="479" width="18" height="18" rx="5" fill="#2457C5" stroke="none"/>
+<path d="M924 488l3.5 3.5 6.5-7" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="948" y="493" font-size="14" font-weight="450" fill="#1C2433" text-anchor="start">离线帮助（默认选中）</text>
+<text x="1240" y="493" font-size="14" font-weight="400" fill="#536276" text-anchor="end">12 MB</text>
+<rect x="920" y="520" width="18" height="18" rx="5" fill="#FFF" stroke="#A9B4C4"/>
+<text x="948" y="534" font-size="14" font-weight="450" fill="#1C2433" text-anchor="start">创建桌面快捷方式</text>
+<text x="1240" y="534" font-size="13" font-weight="400" fill="#536276" text-anchor="end">附加任务</text>
+<path d="M920 557h320" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="920" y="589" font-size="14" font-weight="450" fill="#536276" text-anchor="start">预计安装占用</text>
+<text x="1240" y="590" font-size="19" font-weight="650" fill="#1C2433" text-anchor="end">60 MB</text>
+<text x="920" y="612" font-size="13" font-weight="400" fill="#536276" text-anchor="start">选择不会改变安装包下载大小。</text>
+<rect x="1139" y="632" width="101" height="33" rx="8" fill="#2457C5" stroke="none"/>
+<text x="1189.5" y="653.5" font-size="14" font-weight="600" fill="#FFF" text-anchor="middle">预览向导  ›</text>
+<path d="M210 737h1110" fill="none" stroke="#DFE4EB" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M247 777l5 5 10-12" fill="none" stroke="#117152" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="273" y="782" font-size="14" font-weight="500" fill="#536276" text-anchor="start">Windows 组：3 个目标就绪</text>
+<rect x="1132" y="755" width="152" height="43" rx="8" fill="#2457C5" stroke="none"/>
+<text x="1208.0" y="781.5" font-size="14" font-weight="600" fill="#FFF" text-anchor="middle">检查并构建</text>
+</svg>

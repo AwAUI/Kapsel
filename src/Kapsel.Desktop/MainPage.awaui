@@ -1,0 +1,24 @@
+@using AwA.Arc
+<div class="@ShellClass" @ondragover="DragOver" @ondrop="Dropped">
+    <ArcWindow ShowTitleBar="false" Class="kp-window">
+        @if (_workspace == null)
+        {
+            @Welcome()
+        }
+        else
+        {
+            <div class="kp-body">
+                @Sidebar()
+                <div class="kp-main">
+                    @Header()
+                    @CurrentView()
+                    @StatusBar()
+                </div>
+            </div>
+        }
+    </ArcWindow>
+    @if (_dialog != null)
+    {
+        @Modal()
+    }
+</div>

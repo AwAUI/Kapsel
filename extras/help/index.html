@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Kapsel 离线帮助</title>
+<style>
+:root { color-scheme:light dark; --accent:#2457c5; --soft:#edf3ff; color:#172335; background:#fff }
+body { font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif; max-width:46rem; margin:6vh auto; padding:0 6vw 3rem }
+h1,h2 { line-height:1.4 } h2 { font-size:1.3rem; margin:2rem 0 .6rem } h1 { font-size:2rem }
+strong, a { color:var(--accent) } nav { display:flex; gap:1.5rem; flex-wrap:wrap }
+pre,aside { border-radius:.6rem; padding:1rem; background:var(--soft); overflow:auto } li { margin:.45rem 0 }
+@media(prefers-color-scheme:dark){ :root { background:#141a25; color:#e8edf6; --accent:#99bdff; --soft:#212c40 } }
+</style>
+<main>
+<h1>Kapsel 离线帮助</h1>
+<nav><a href="#start">首次打包</a><a href="#win">Windows 格式</a><a href="#cli">命令行</a><a href="#issues">常见问题</a></nav>
+<h2 id="start">首次打包</h2>
+<ol>
+<li>将项目文件、解决方案或 <code>kapsel.json</code> 拖到首页。首次使用可以先打开 Leaf 示例，预演不会写入安装包。</li>
+<li>在「项目信息」核对版本与入口，再到「打包目标」选择格式和架构。按 Ctrl+S 保存方案。</li>
+<li>打开「构建环境」确认 SDK 和所选目标的工具是否就绪。安装工具后点「重新检测」。</li>
+<li>选择「检查并构建」。只对信任的工程执行构建。完成后在「构建记录」打开产物目录，核对 <code>manifest.json</code> 的 SHA-256。</li>
+</ol>
+<h2 id="win">Windows 格式怎么选？</h2>
+<p><strong>安装版 EXE</strong> 使用 Inno Setup。主程序必装并添加到开始菜单。项目下有非空 <code>extras/help/</code> 时，导入后默认选中离线帮助。桌面快捷方式默认不选。升级时保持同一安装范围与 AppId，取消选项不会自动删除旧文件。</p>
+<p><strong>绿色 EXE</strong> 适合没有外置文件的工具。需要离线帮助或依赖目录时选<strong>便携 ZIP</strong>，完整解压后运行主程序。</p>
+<p><strong>MSIX</strong> 在构建时选好内容，安装时不提供组件选择。填写与签名证书一致的发布者、四段包版本及 PNG 图标。使用 App Installer 时先上传主包，再替换固定地址的描述文件。每种架构使用独立地址。</p>
+<p>在「签名与更新 → 证书管理器」读取当前 Windows 用户的代码签名证书。绑定只保存本机指纹，CI 必须另行配置。开启 App Installer 后，在「更新服务」检查线上版本、校验完整包或发布到站点目录。新版本须同时递增包版本和描述文件版本，并更换主包 URL。</p>
+<p>「本地服务」只监听回环地址，提供只读下载。正式分发需要在前端配置可信 HTTPS 反向代理，并支持 HEAD 和分段下载。离线证书链检测不能替代正式签名验证。</p>
+<h2 id="cli">命令行</h2>
+<p>以下命令在项目目录执行，需要另行安装 Kapsel CLI 并启用对应目标。</p>
+<pre>kapsel list
+kapsel doctor --target win-x64:setupExe
+kapsel check --target win-x64:setupExe
+kapsel build --target win-x64:setupExe --output artifacts</pre>
+<h2 id="issues">常见问题</h2>
+<ul>
+<li>找不到 ISCC：安装 Inno Setup 6.3 或更高的 6.x 版本，或将安装目录加入 PATH 后重启工作台。</li>
+<li>NativeAOT 无法构建：Windows 目标需同架构 Windows 构建机、MSVC 与 Windows SDK。其他系统可以从「CLI 与 CI」配置远程构建。</li>
+<li>签名失败：核对证书有效期、证书主题、构建机上的签名变量和信任链。不要将私钥或密码写入方案。</li>
+</ul>
+<aside>构建成功只表示文件已生成，不代表安装、升级、签名信任或在线分发已经通过验证。</aside>
+</main>
+</html>

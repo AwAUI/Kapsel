@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Kapsel</AssemblyName>
+    <RootNamespace>Kapsel.Desktop</RootNamespace>
+    <AwAUIMarkupBuiltInNamespaces>none</AwAUIMarkupBuiltInNamespaces>
+    <DesktopRid>$(RuntimeIdentifier)</DesktopRid>
+    <DesktopRid Condition="'$(DesktopRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</DesktopRid>
+    <ApplicationIcon Condition="$(DesktopRid.StartsWith('win'))">Assets/Kapsel.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Kapsel.Core/Kapsel.Core.csproj" />
+    <PackageReference Include="AwAUI" Version="$(AwAVersion)" />
+    <PackageReference Include="AwAUI.Markup" Version="$(AwAVersion)" />
+    <PackageReference Include="AwAUI.Icons.Lucide" Version="$(AwAVersion)" />
+    <PackageReference Include="AwAUI.Localization.Json" Version="$(AwAVersion)" />
+    <PackageReference Include="AwAUI.Tailwind" Version="$(AwAVersion)" />
+    <PackageReference Include="AwAUI.Arc" Version="$(ArcVersion)" />
+    <PackageReference Include="AwAUI.Desktop.Windows" Version="$(AwAVersion)" Condition="$(DesktopRid.StartsWith('win'))" />
+    <PackageReference Include="AwAUI.Desktop.macOS" Version="$(AwAVersion)" Condition="$(DesktopRid.StartsWith('osx'))" />
+    <PackageReference Include="AwAUI.Desktop.Linux" Version="$(AwAVersion)" Condition="$(DesktopRid.StartsWith('linux'))" />
+    <EmbeddedResource Include="Workbench.css" LogicalName="Workbench.css" />
+    <EmbeddedResource Include="../../design/kapsel.example.json" LogicalName="Leaf.json" />
+  </ItemGroup>
+</Project>

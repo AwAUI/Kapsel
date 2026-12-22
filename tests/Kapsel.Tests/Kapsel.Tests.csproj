@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Kapsel.Desktop/Kapsel.Desktop.csproj" />
+    <PackageReference Include="AwAUI.Headless" Version="$(AwAVersion)" />
+    <EmbeddedResource Include="TestDeployment.ps1" LogicalName="TestDeployment.ps1" />
+  </ItemGroup>
+</Project>

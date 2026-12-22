@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>kapsel</ToolCommandName>
+    <PackageId>Kapsel.Cli</PackageId>
+    <Description>Plan, build and verify AwAUI application packages from a shared Kapsel recipe, locally or in GitHub Actions.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="../Kapsel.Core/Kapsel.Core.csproj" />
+  </ItemGroup>
+</Project>

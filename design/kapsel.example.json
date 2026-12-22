@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "projects": {
+    "desktop": { "path": "src/Leaf.Desktop/Leaf.Desktop.csproj" },
+    "android": {
+      "path": "src/Leaf.Android/Leaf.Android.csproj",
+      "applicationId": "com.example.leaf",
+      "versionCode": 10400
+    },
+    "ios": {
+      "path": "src/Leaf.iOS/Leaf.iOS.csproj",
+      "bundleId": "com.example.leaf",
+      "buildNumber": "140"
+    }
+  },
+  "product": {
+    "id": "com.example.leaf",
+    "name": "Leaf",
+    "version": "1.4.0",
+    "publisher": "Leaf Studio",
+    "icon": "assets/leaf.png"
+  },
+  "publish": { "configuration": "Release", "mode": "selfContained" },
+  "components": [
+    { "id": "help", "name": "离线帮助", "source": "extras/help", "destination": "help" }
+  ],
+  "targets": [
+    {
+      "format": "setupExe",
+      "rid": "win-x64",
+      "appId": "com.example.leaf.setup",
+      "scope": "currentUser",
+      "allowDirectoryChange": true,
+      "components": { "help": "selected" },
+      "tasks": { "desktopShortcut": "unselected" },
+      "signingProfile": "windows-release"
+    },
+    {
+      "format": "portableExe",
+      "rid": "win-x64",
+      "include": [],
+      "signingProfile": "windows-release"
+    },
+    {
+      "format": "msix",
+      "rid": "win-x64",
+      "include": ["help"],
+      "identity": { "name": "LeafStudio.Leaf", "publisher": "CN=Leaf Studio", "version": "1.4.0.0" },
+      "signingProfile": "windows-release",
+      "appInstaller": {
+        "uri": "https://downloads.example.com/leaf/Leaf-x64.appinstaller",
+        "packageUri": "https://downloads.example.com/leaf/1.4.0/Leaf-1.4.0-win-x64.msix",
+        "version": "1.4.0.0",
+        "onLaunchHours": 24
+      }
+    },
+    { "format": "dmg", "rid": "osx-arm64", "include": ["help"], "signingProfile": "mac-release" },
+    { "format": "dmg", "rid": "osx-x64", "include": ["help"], "signingProfile": "mac-release" },
+    { "format": "appImage", "rid": "linux-x64", "include": ["help"] },
+    { "format": "deb", "rid": "linux-x64", "include": ["help"], "packageName": "leaf", "revision": 1, "maintainer": "Leaf Studio <dev@example.com>", "description": "Leaf desktop editor" },
+    { "format": "apk", "rid": "android-arm64", "include": ["help"], "signingProfile": "android-direct" },
+    { "format": "aab", "rid": "android-arm64", "include": ["help"], "signingProfile": "android-play-upload" },
+    { "format": "ipa", "rid": "ios-arm64", "channel": "adHoc", "include": ["help"], "signingProfile": "ios-ad-hoc" },
+    { "format": "ipa", "rid": "ios-arm64", "channel": "appStore", "include": ["help"], "signingProfile": "ios-app-store" }
+  ]
+}

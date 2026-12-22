@@ -1,0 +1,64 @@
+name: Kapsel checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet build -c Release
+      - run: dotnet run -c Release --no-build --project tests/Kapsel.Tests
+      - name: Validate CLI and release workflow
+        run: |
+          dotnet run -c Release --no-build --project src/Kapsel.Cli -- plan --config design/kapsel.example.json --json
+          dotnet run -c Release --no-build --project src/Kapsel.Cli -- doctor --ci --arch universal --json
+          dotnet run -c Release --no-build --project src/Kapsel.Cli -- workflow --source > "$RUNNER_TEMP/package.yml"
+          diff -u .github/workflows/package.yml "$RUNNER_TEMP/package.yml"
+      - name: Run workbench and delivery tests under NativeAOT
+        run: |
+          dotnet publish tests/Kapsel.Tests -c Release -p:PublishAot=true -p:CopyOutputSymbolsToPublishDirectory=false -o "$RUNNER_TEMP/native-tests"
+          "$RUNNER_TEMP/native-tests/Kapsel.Tests"
+  package-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, windows-11-arm, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Test Windows workbench and toolchain
+        if: runner.os == 'Windows'
+        run: dotnet run -c Release --project tests/Kapsel.Tests
+      - run: python tests/package_smoke.py --native-aot
+      - name: Test MSIX packaging and App Installer with a disposable certificate
+        if: matrix.os == 'windows-latest'
+        run: dotnet run --no-build -c Release --project tests/Kapsel.Tests -- --windows-msix-smoke
+      - name: Prepare verified Inno Setup
+        if: matrix.os == 'windows-latest' && runner.environment == 'github-hosted'
+        shell: pwsh
+        run: ./src/Kapsel.Core/PrepareInno.ps1
+      - name: Test current-user installation, upgrade and uninstall
+        if: matrix.os == 'windows-latest' && runner.environment == 'github-hosted'
+        run: |
+          dotnet build -c Release src/Kapsel.Cli
+          python tests/windows_installer_smoke.py --cli src/Kapsel.Cli/bin/Release/net10.0/Kapsel.Cli.exe --install-fixture
