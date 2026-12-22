@@ -55,9 +55,12 @@ def scenario(folder, recipe, installer, update, preset, help_selected, shortcut)
         assert not (dest / 'optional').exists()
         assert link.is_file() == shortcut
         for icon in ([start, link] if shortcut else [start]):
-            path = shell('(New-Object -ComObject WScript.Shell).CreateShortcut($env:KAPSEL_TEST_LINK).TargetPath',
-                         KAPSEL_TEST_LINK=str(icon))
-            assert Path(path).samefile(exe)
+            # Compare inside PowerShell.  Returning a path containing Chinese
+            # characters through Windows PowerShell 5.1's console encoding can
+            # turn non-ASCII characters into '?', even though the .lnk is valid.
+            shell('''$target = (New-Object -ComObject WScript.Shell).CreateShortcut($env:KAPSEL_TEST_LINK).TargetPath
+                     if (![IO.Path]::GetFullPath($target).Equals([IO.Path]::GetFullPath($env:KAPSEL_EXPECTED), [StringComparison]::OrdinalIgnoreCase)) { throw "Shortcut target mismatch" }
+                     'shortcut-ok' ''', KAPSEL_TEST_LINK=str(icon), KAPSEL_EXPECTED=str(exe))
 
     try:
         subprocess.run([installer, *QUIET, '/DIR=' + str(dest), *options], check=True, timeout=120)
