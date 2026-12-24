@@ -34,7 +34,7 @@ static class ArchitectureChecks
         foreach (var file in new[] { "Demo", "libfoo++.so", "libbar.so.1.2", "notes.so.txt" }) File.WriteAllText(Path.Combine(app, file), "");
         rpm.Description = "100% native";
         var spec = LinuxPackages.RpmSpec(r, rpm, root);
-        Expect(spec.Contains("Summary: 100%% native\n") && spec.Contains("Vendor: Leaf 100%%\n") && spec.Contains("cp -a '" + temp + "/it'\\''s 5%% root/.'") &&
+        Expect(spec.Contains("Summary: 100%% native\n") && spec.Contains("Vendor: Leaf 100%%\n") && spec.Contains("cp -a '" + Path.Combine(temp, "it'\\''s 5%% root") + "/.'") &&
             spec.Contains("License: MIT\n") && spec.Contains("Requires: libX11.so.6()(64bit)\n") && spec.Contains("%global __os_install_post %{nil}\n"), "Escape RPM macros and paths");
         Expect(spec.Contains("__requires_exclude ^(liblttng-ust[.]so[.0-9]*|libbar[.]so[.]1[.]2|libfoo[+][+][.]so)([(].*)?$\n") && !spec.Contains("pixmaps"), "Bundled libraries are not system requirements");
         foreach (var license in new[] { null, "", "MIT\nRequires: x", "%{lua:x}" })
