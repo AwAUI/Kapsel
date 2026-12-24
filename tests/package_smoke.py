@@ -179,7 +179,7 @@ def test(base, native_aot, intel, cli_package):
     (help_dir / 'readme.txt').write_text('Offline help', encoding='utf-8')
     run(cli, 'init', project, cwd=base)
     catalog = json.loads(run(cli, 'catalog', '--arch', 'arm64', '--json', cwd=base))
-    assert len(catalog) == 14 and all(f['architecture'] == 'arm64' for f in catalog)
+    assert len(catalog) == 15 and all(f['architecture'] == 'arm64' for f in catalog)
     multi = folder / 'multi.json'
     run(cli, 'init', project, '--target', 'win-x64:portableExe', '--target', 'win-arm64:portableExe',
         '--target', 'osx-universal:macZip', '--config', multi, cwd=base)

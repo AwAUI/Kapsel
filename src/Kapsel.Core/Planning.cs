@@ -177,6 +177,13 @@ public static partial class Planning
                 Error(Section.Signing, "不同架构的 MSIX 与 .appinstaller 需要各自独立的下载地址。");
         }
         if (t.Format == "deb" && (!Regex.IsMatch(t.PackageName ?? "", @"\A[a-z0-9][a-z0-9+.-]+\z") || t.Revision is not > 0 || string.IsNullOrWhiteSpace(t.Maintainer) || string.IsNullOrWhiteSpace(t.Description))) Error(Section.Signing, "请检查 Debian 包名、维护者、描述与修订号");
+        if (t.Format == "rpm")
+        {
+            if (!Regex.IsMatch(t.PackageName ?? "", @"\A[a-zA-Z0-9][a-zA-Z0-9+._-]+\z") || t.Revision is not > 0 || string.IsNullOrWhiteSpace(t.Description) || t.Description.TrimStart().StartsWith('%')) Error(Section.Signing, "请检查 RPM 包名、描述与修订号");
+            if (!Regex.IsMatch(p.LicenseId ?? "", @"\A[a-zA-Z0-9(][a-zA-Z0-9.+() -]*\z")) Error(Section.Project, "RPM 需要 SPDX 许可证标识，如 MIT；专有软件可填 LicenseRef-Proprietary");
+        }
+        if (t.Depends != null && !t.IsLinuxPackage) Error(Section.Signing, "只有 DEB 和 RPM 支持声明系统依赖");
+        else if (t.Depends?.Any(d => !LinuxPackages.ValidDependency(d)) == true) Error(Section.Signing, "请检查系统依赖：每项填写一个包或条件，不能为空或包含逗号、百分号");
         if (t.Format is "msix" or "apk" or "aab" or "ipa" && string.IsNullOrWhiteSpace(t.SigningProfile)) Error(Section.Signing, "请选择签名配置");
         if (!string.IsNullOrEmpty(t.SigningProfile) && !IsId(t.SigningProfile)) Error(Section.Signing, "签名别名只支持字母、数字、点、连字符和下划线");
         var ids = t.IsSetup ? t.Components?.Keys.AsEnumerable() : t.Include;
@@ -245,6 +252,7 @@ public static partial class Planning
         "macZip" => ["ditto"],
         "setupExe" => ["ISCC"],
         "deb" => ["dpkg-deb"],
+        "rpm" => ["rpmbuild"],
         "appImage" => ["appimagetool"],
         "msix" => ["makeappx", "signtool", "powershell"],
         "ipa" => ["xcodebuild", "xcrun", "codesign", "ditto", "security"],

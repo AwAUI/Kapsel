@@ -30,10 +30,10 @@ public record FormatInfo(string Rid, string Format, string Title, string Suffix,
         else t.Include = [];
         if (Format == "msix")
             t.Identity = new() { Name = p.Id, Publisher = string.IsNullOrWhiteSpace(p.Publisher) ? "" : $"CN={p.Publisher}", Version = Version.TryParse(p.Version, out var version) ? $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}.{Math.Max(0, version.Revision)}" : p.Version };
-        if (Format == "deb")
+        if (t.IsLinuxPackage)
         {
             t.PackageName = p.Name.ToLowerInvariant().Replace(' ', '-');
-            t.Maintainer = p.Publisher;
+            if (Format == "deb") t.Maintainer = p.Publisher;
             t.Description = p.Name;
             t.Revision = 1;
         }
@@ -71,6 +71,7 @@ public static class Catalog
     static FormatInfo[] Linux(string rid) => [
         new(rid, "appImage", "AppImage", ".AppImage", "赋予执行权限后直接运行"),
         new(rid, "deb", "DEB", ".deb", "由 Debian / Ubuntu 包管理器安装"),
+        new(rid, "rpm", "RPM", ".rpm", "由 Fedora 等系统的 dnf 安装"),
         new(rid, "tarGz", "tar.gz", ".tar.gz", "解压后运行，保留执行权限")
     ];
     static FormatInfo[] Mac(string rid) => [

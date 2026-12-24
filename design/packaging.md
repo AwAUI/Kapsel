@@ -84,6 +84,8 @@
 
 - **AppImage**：准备 `AppDir`、`AppRun`、桌面入口与图标，用 `appimagetool` 封装，检查执行位、动态库、glibc 基线和 FUSE 环境。根据目标设置 `ARCH=x86_64` 或 `ARCH=aarch64`，检查最终文件 ELF 架构；以 Ubuntu x64 / ARM64 为验证候选，按实测标注支持范围。参见 [AppImage 指南](https://docs.appimage.org/packaging-guide/from-source/native-binaries.html)。
 - **DEB**：使用 `dpkg-deb`，将 `linux-x64` / `linux-arm64` 映射为 `amd64` / `arm64`，示例版本 `1.4.0-1`。生成控制字段、依赖、应用目录、`/usr/bin` 启动入口、`.desktop` 与图标；校验所有者和权限。包管理器负责安装与卸载。参见 [Debian 控制字段](https://www.debian.org/doc/debian-policy/ch-controlfields.html)。
+- **RPM**：由方案生成 `.spec` 并调用 `rpmbuild -bb`，将 `linux-x64` / `linux-arm64` 映射为 `x86_64` / `aarch64`，文件布局与 DEB 相同。`License` 取自 `product.licenseId`（SPDX），与安装器展示的许可文件 `product.license` 无关。关闭 strip 等后处理，避免损坏 .NET 单文件程序；应用目录内的动态库不对外声明，也不计入系统依赖。
+- **系统依赖**：ICU、OpenSSL、X11、Wayland、EGL 等在运行时加载，打包工具无法自动发现，因此 DEB 和 RPM 使用 `LinuxPackages.Defaults`，可由目标的 `depends` 整体替换。RPM 用 soname 声明，并由 `rpmbuild` 补充链接库及 glibc 版本；DEB 不检查 glibc 版本，NativeAOT 应在要支持的最旧发行版上构建。RPM 默认依赖以 Fedora 为准，其他发行版的 ICU 包名可能不同。
 - **tar.gz**：保留相对目录、链接与可执行位，附启动方式和依赖列表。只做解压分发，不注册桌面入口。
 
 ## Android
@@ -124,7 +126,7 @@ Windows 的自动验收分两层：`tests/Kapsel.Tests` 通过 AwAUI Headless �
 | Windows 绿色 | 在没有 .NET SDK、没有发布目录的干净环境启动；包含空格与中文的路径可加载资源。强制外部依赖时不能报告独立 EXE 成功 |
 | MSIX 更新 | 用实际 HTTPS 地址安装 1.4.0.0，换成 1.4.1.0 验证按策略更新；Publisher 错误、缺包、旧版本或证书不可信时能定位原因 |
 | macOS | 两种架构分别从带下载隔离属性的副本拖入应用程序后启动；验证签名、公证和 Gatekeeper，缺资源时不通过 |
-| Linux | 在记录的干净发行版运行 AppImage 与 tar.gz，完成 DEB 安装、升级、卸载；检查桌面图标、缺库提示和用户数据 |
+| Linux | 在记录的干净发行版运行 AppImage 与 tar.gz，完成 DEB、RPM 安装、升级、卸载（`tests/linux_packages_smoke.py`）；检查桌面图标、缺库提示和用户数据 |
 | Android | 签名 APK 在 ARM64 真机安装及升级；AAB 验签并生成设备 APK 集，在真机安装启动。缺签名、版本倒退时阻塞相应目标 |
 | iOS | Ad Hoc IPA 在注册设备安装并启动；商店归档通过提交验证，使用授权测试账号手动上传并通过 TestFlight 安装。证书过期、团队或设备不符时准确报错 |
 | 两端真机 | 在无网络时检查随包帮助可读、不含帮助时应用仍可运行；测试 AwAUI 渲染、软键盘、安全区域和前后台切换。记录设备、系统、渠道和构建号 |

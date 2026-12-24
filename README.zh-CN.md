@@ -90,7 +90,7 @@ kapsel workflow --arch arm64 --output .github/workflows/arm64.yml
 | 架构标识 | 支持格式 | 默认 GitHub 托管节点 |
 | --- | --- | --- |
 | `win-x64` / `win-arm64` | 安装 EXE、绿色 EXE、便携 ZIP、MSIX 及 `.appinstaller` | `windows-latest` / `windows-11-arm` |
-| `linux-x64` / `linux-arm64` | tar.gz、DEB、AppImage | `ubuntu-latest` / `ubuntu-24.04-arm` |
+| `linux-x64` / `linux-arm64` | tar.gz、DEB、RPM、AppImage | `ubuntu-latest` / `ubuntu-24.04-arm` |
 | `osx-arm64` / `osx-x64` / `osx-universal` | APP、DMG、ZIP | `macos-latest` / `macos-15-intel` / `macos-latest` |
 | `android-arm64` / `ios-arm64` | APK、AAB / Ad Hoc IPA、App Store IPA | `ubuntu-latest` / `macos-latest` |
 
@@ -105,7 +105,7 @@ kapsel workflow --arch arm64 --output .github/workflows/arm64.yml
 | 未签名的 Windows x64 / ARM64 绿色 EXE / 便携 ZIP | 本机，可跨系统发布 | 检查 PE32+ 及目标 CPU，不执行 Windows 程序 |
 | 常规 Linux x64 / ARM64 tar.gz | 本机，可跨系统发布 | 检查 ELF64、目标 CPU 及执行权限 |
 | Windows NativeAOT / 安装 EXE / MSIX / Authenticode | Windows Runner | 需要对应的原生编译器、打包或签名工具 |
-| Linux NativeAOT / AppImage / DEB | Linux Runner | 按目标准备工具和系统依赖 |
+| Linux NativeAOT / AppImage / DEB / RPM | Linux Runner | 按目标准备工具和系统依赖 |
 | macOS / iOS | 本机或 Mac Runner | 需 Apple 工具链，按渠道配置签名 |
 
 ```sh
@@ -216,7 +216,7 @@ kapsel updates verify --config kapsel.windows.json --target win-x64:msix --input
 
 - Windows：安装版需 Inno Setup 6.3 或更高的 6.x（`ISCC`），绿色版会拒绝带外置文件的结果。NativeAOT 会按目标架构检查 MSVC 和 Windows SDK 链接库，不能用已安装 `makeappx` 代替。MSIX 需要 Windows SDK 的 `makeappx`、`signtool`、PNG 图标和可信证书。发布者须填写完整证书主题（例如 `CN=Leaf Studio`），格式正确不代表已验证证书身份。更新描述与主包一起交付。
 - macOS：APP / DMG / ZIP 使用本机 `codesign`、`hdiutil`、`ditto`，不填签名配置时仅作本机临时签名。正式签名使用 Hardened Runtime，检测到 CoreCLR 时为应用主程序添加 `allow-jit`，可用目标字段 `entitlements` 指定相对路径的 XML plist。**公证默认关闭**。仅当设置 `notarize: true` 和签名别名，且构建机已配置好钥匙串公证凭据时，构建会向 Apple 提交签名包，等待通过并装订、验证票据。ZIP 会在 APP 装订后重新创建。提交后取消本地构建不撤回服务端请求，请保留日志中的请求 ID。
-- Linux：tar.gz、DEB（`dpkg-deb`）、AppImage（需安装 `appimagetool` 并提供 PNG 图标）。发行版依赖与系统兼容性要另行测试。
+- Linux：tar.gz、DEB（`dpkg-deb`）、RPM（`rpmbuild`，Fedora 安装 `rpm-build`，Debian / Ubuntu 安装 `rpm`）、AppImage（需安装 `appimagetool` 并提供 PNG 图标）。RPM 必须在 `product.licenseId` 填写 SPDX 许可证标识。DEB 和 RPM 默认声明 .NET 与 AwAUI 所需的运行库，可用目标的 `depends` 数组整体替换，空数组表示不声明。当前不签名 RPM，也不生成仓库元数据。发行版依赖与系统兼容性要另行测试。
 - Android：单独的 Android 应用项目、.NET Android workload、SDK、JDK、`apksigner` 或 `jarsigner`，签名 APK 或 AAB。iOS：Mac、兼容的 Xcode、iOS workload、开发团队、描述文件和已安装签名身份；按 Ad Hoc / App Store 输出 IPA 和归档，不自动上传。移动应用需能加载对应的离线帮助资源。
 - 签名别名转为大写，非字母数字替换为 `_`，例如 `android-direct` 使用 `KAPSEL_ANDROID_DIRECT_KEYSTORE`、`_ALIAS`、`_KEY_PASSWORD`、`_STORE_PASSWORD`（同一前缀）。Windows 用 `_THUMBPRINT`，macOS 用 `_IDENTITY`，启用公证还要 `_NOTARY_PROFILE`（`notarytool` 钥匙串配置名称），iOS 用 `_IDENTITY` 和 `_PROVISION`。实际名称见工作台和生成的工作流。
 - Windows x64 实测：使用 .NET SDK 11.0.101、MSVC 14.29 和 Windows SDK 10.0.19041.0 打包并启动 net10.0 示例的自包含 ZIP、单文件 EXE、NativeAOT EXE。已实测 Inno 安装示例的四种帮助/快捷方式组合、升级和卸载保留用户文件。Mac 交叉发布的 Kapsel 经 Windows 封装为两种架构的安装 EXE，x64 实测默认安装、校验文件、启动和卸载。SSH 会话仅检查窗口响应和无窗口工作台交互，不代替可见桌面验收。

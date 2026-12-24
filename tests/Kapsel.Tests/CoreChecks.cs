@@ -11,7 +11,7 @@ static class CoreChecks
         using var sample = new StreamReader(typeof(Kapsel.Desktop.MainPage).Assembly.GetManifestResourceStream("Leaf.json")!);
         var r = Recipe.Parse(sample.ReadToEnd());
         var w = new Workspace(r, Environment.CurrentDirectory, null, true);
-        Check(r.Targets.Count == 11 && r.Targets.All(t => Planning.Check(w, t).Ready), "Leaf recipe");
+        Check(r.Targets.Count == 12 && r.Targets.All(t => Planning.Check(w, t).Ready), "Leaf recipe");
         var installer = r.Targets.Single(t => t.IsSetup);
         Check(installer.Shortcut == "unselected" && installer.Policy("help") == "selected", "Installer defaults");
         Check(r.Targets.Where(t => t.EntryId != "desktop").All(t => t.Tasks == null && t.Policy("help") == "required"), "Mobile content");

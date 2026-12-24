@@ -18,7 +18,8 @@
     "name": "Leaf",
     "version": "1.4.0",
     "publisher": "Leaf Studio",
-    "icon": "assets/leaf.png"
+    "icon": "assets/leaf.png",
+    "licenseId": "MIT"
   },
   "publish": { "configuration": "Release", "mode": "selfContained" },
   "components": [
@@ -58,6 +59,7 @@
     { "format": "dmg", "rid": "osx-x64", "include": ["help"], "signingProfile": "mac-release" },
     { "format": "appImage", "rid": "linux-x64", "include": ["help"] },
     { "format": "deb", "rid": "linux-x64", "include": ["help"], "packageName": "leaf", "revision": 1, "maintainer": "Leaf Studio <dev@example.com>", "description": "Leaf desktop editor" },
+    { "format": "rpm", "rid": "linux-x64", "include": ["help"], "packageName": "leaf", "revision": 1, "description": "Leaf desktop editor" },
     { "format": "apk", "rid": "android-arm64", "include": ["help"], "signingProfile": "android-direct" },
     { "format": "aab", "rid": "android-arm64", "include": ["help"], "signingProfile": "android-play-upload" },
     { "format": "ipa", "rid": "ios-arm64", "channel": "adHoc", "include": ["help"], "signingProfile": "ios-ad-hoc" },

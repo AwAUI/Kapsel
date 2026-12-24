@@ -6,10 +6,53 @@ static class ArchitectureChecks
     {
         if (!value) throw new Exception(message);
     }
+    static void LinuxPackageChecks(string temp)
+    {
+        var r = new Recipe { Product = new() { Name = "Demo", Id = "org.demo", Publisher = "Leaf 100%", LicenseId = "MIT" }, Projects = new() { ["desktop"] = new() { Path = "Demo.csproj", Framework = "net10.0" } } };
+        var w = new Workspace(r, temp, null);
+        Target Add(string key) => r.Enable(Catalog.All.Single(o => o.Key == key));
+        bool Ready(Target t) => !Planning.Check(w, t, false).Problems.Any(p => p.Page == Section.Signing || p.Message.Contains("SPDX"));
+        var deb = Add("linux-x64:deb"); var rpm = Add("linux-arm64:rpm"); var tar = Add("linux-x64:tarGz");
+        Expect(Ready(deb) && Ready(rpm) && rpm.Maintainer == null, "Linux package defaults");
+        Expect(Planning.Tools(rpm).SequenceEqual(["rpmbuild"]) && Planning.Route(w, rpm, "linux", "x64").CanBuildLocally && !Planning.Route(w, rpm, "osx", "arm64").CanBuildLocally, "RPM toolchain and host");
+        var control = LinuxPackages.DebControl(r, deb);
+        Expect(control.Contains("\nDepends: libc6, ") && control.Contains(", libssl3t64 | libssl3, ") && control.EndsWith("Description: Demo\n"), "DEB declares run-time libraries");
+        deb.Depends = [];
+        Expect(Ready(deb) && !LinuxPackages.DebControl(r, deb).Contains("Depends:"), "An empty list declares no dependency");
+        deb.Depends = ["libc6 (>= 2.39)", " libx11-6 "];
+        Expect(Ready(deb) && LinuxPackages.DebControl(r, deb).Contains("Depends: libc6 (>= 2.39), libx11-6\n") && r.Snapshot().Targets[0].Depends!.Count == 2, "Custom dependencies and roundtrip");
+        foreach (var bad in new[] { "", " ", "a,b", "a\nPre-Depends: b", "%{lua:x}" })
+        {
+            deb.Depends = [bad];
+            Expect(!Ready(deb), "Reject dependency: " + bad);
+        }
+        deb.Depends = null;
+        tar.Depends = ["libc6"];
+        Expect(!Ready(tar), "Dependencies need a package manager");
+        var root = Path.Combine(temp, "it's 5% root");
+        var app = Directory.CreateDirectory(Path.Combine(root, "usr", "lib", "demo")).FullName;
+        foreach (var file in new[] { "Demo", "libfoo++.so", "libbar.so.1.2", "notes.so.txt" }) File.WriteAllText(Path.Combine(app, file), "");
+        rpm.Description = "100% native";
+        var spec = LinuxPackages.RpmSpec(r, rpm, root);
+        Expect(spec.Contains("Summary: 100%% native\n") && spec.Contains("Vendor: Leaf 100%%\n") && spec.Contains("cp -a '" + temp + "/it'\\''s 5%% root/.'") &&
+            spec.Contains("License: MIT\n") && spec.Contains("Requires: libX11.so.6()(64bit)\n") && spec.Contains("%global __os_install_post %{nil}\n"), "Escape RPM macros and paths");
+        Expect(spec.Contains("__requires_exclude ^(liblttng-ust[.]so[.0-9]*|libbar[.]so[.]1[.]2|libfoo[+][+][.]so)([(].*)?$\n") && !spec.Contains("pixmaps"), "Bundled libraries are not system requirements");
+        foreach (var license in new[] { null, "", "MIT\nRequires: x", "%{lua:x}" })
+        {
+            r.Product.LicenseId = license;
+            Expect(!Ready(rpm) && Ready(deb), "RPM license identifier");
+        }
+        r.Product.LicenseId = "MIT OR Apache-2.0";
+        Expect(Ready(rpm), "SPDX expression");
+        var yaml = Automation.Workflow([rpm]);
+        Expect(yaml.Contains("apt-get install -y rpm") && yaml.Contains("ubuntu-24.04-arm") && !Automation.Workflow([deb]).Contains("apt-get"), "Hosted rpmbuild");
+        rpm.Executor = "selfHosted";
+        Expect(!Automation.Workflow([rpm]).Contains("apt-get"), "Leave self-hosted runners unchanged");
+    }
     public static async Task Run()
     {
         var options = Catalog.All;
-        Expect(options.Select(f => f.Key).Distinct().Count() == 27, "27 unique targets");
+        Expect(options.Select(f => f.Key).Distinct().Count() == 29, "29 unique targets");
         foreach (var os in new[] { "win", "linux", "osx" })
         {
             var formats = options.Where(f => f.Platform == os).GroupBy(f => f.Architecture).ToArray();
@@ -54,6 +97,7 @@ static class ArchitectureChecks
             var footprint = InstallFootprint.Measure(w, win, temp.FullName, CancellationToken.None);
             Expect(footprint.Matches(r, win) && !footprint.Matches(r, intel), "Do not reuse measured sizes across architectures");
             Expect(Planning.Route(w, linux, "osx", "x64").CanBuildLocally && !Planning.Route(w, image, "linux", "x64").CanBuildLocally, "Cross-publish tar but require native AppImage tools");
+            LinuxPackageChecks(temp.FullName);
             linux.PublishMode = "nativeAot";
             Expect(!Planning.Route(w, linux, "linux", "x64").CanBuildLocally && Planning.Route(w, linux, "linux", "arm64").CanBuildLocally, "Native host CPU gate");
             Expect(Planning.Tools(mac).Contains("lipo") && Planning.Tools(mac).Contains("clang"), "Universal dependencies");
