@@ -141,6 +141,12 @@ public static class Automation
                 sb.AppendLine("        if: inputs.doctor_only != true");
             }
             if (t.Format == "appImage") sb.AppendLine("      # Install a verified appimagetool on PATH before this step.");
+            if (t.Format == "rpm" && executor == "github")
+            {
+                sb.AppendLine("      - name: Install rpmbuild");
+                sb.AppendLine("        if: inputs.doctor_only != true && runner.environment == 'github-hosted'");
+                sb.AppendLine("        run: sudo apt-get update && sudo apt-get install -y rpm");
+            }
             if (t.IsSetup && executor == "github")
             {
                 sb.AppendLine("      - name: Prepare verified Inno Setup 6.7.4");

@@ -45,7 +45,7 @@ On Apple Silicon use `osx-arm64:macZip`; on x64 Linux use `linux-x64:tarGz`. Eac
 | --- | --- | --- |
 | Windows | Setup EXE, single-file EXE, ZIP, MSIX and `.appinstaller` | Inno Setup for the installer; Windows SDK and a trusted code-signing certificate for MSIX. See the [Windows recipe](kapsel.windows.json). |
 | macOS | `.app`, ZIP, DMG | Apple Silicon, Intel and Universal builds. Signing and notarization require macOS tooling. |
-| Linux | AppImage, DEB, tar.gz | Use the appropriate Linux packaging tools on the build host. |
+| Linux | AppImage, DEB, RPM, tar.gz | Use the appropriate Linux packaging tools on the build host. DEB and RPM declare the libraries an AwAUI app needs; RPM also needs `product.licenseId`. |
 | Android | APK, AAB | Requires the Android workload, SDK and signing configuration. |
 | iOS | `.xcarchive`, IPA | Requires macOS, Xcode, the iOS workload and the appropriate provisioning profile. |
 

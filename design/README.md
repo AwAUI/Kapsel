@@ -18,7 +18,7 @@ Kapsel 是用 **AwAUI + AwA.Arc** 构建的桌面打包工具。开发者打开�
 | Windows 绿色版 | 独立 `.exe`，或明确改选便携 `.zip` | 直接运行或解压后运行，无安装向导 | x64 / ARM64；验证本机库和资源完整性 |
 | Windows 托管安装 | `.msix`；按需同时生成 `.appinstaller` | 通过系统安装，按描述文件策略检查更新 | x64 / ARM64；签名、身份和升级测试 |
 | macOS | `.app`，推荐封装为 `.dmg`，也可 `.zip` | 拖入“应用程序”或解压运行 | Apple Silicon、Intel 独立包与 Universal 通用包；签名、公证 |
-| Linux | `.AppImage`、`.deb`，可选 `.tar.gz` | 直接运行、交由包管理器安装或手动解压 | x64 / ARM64；声明测试过的发行版及依赖 |
+| Linux | `.AppImage`、`.deb`、`.rpm`，可选 `.tar.gz` | 直接运行、交由包管理器安装或手动解压 | x64 / ARM64；声明测试过的发行版及依赖 |
 | Android | 签名 `.apk` 或 Google Play 提交用 `.aab` | 安装 APK；AAB 由商店生成设备适用的安装包 | ARM64 真机；验证签名、资源与升级 |
 | iOS | `.xcarchive` 和按渠道签名的 `.ipa` | 注册设备安装 Ad Hoc 包；商店版通过 TestFlight 或 App Store 分发 | Mac + Xcode；验证描述文件、真机安装及商店归档 |
 
@@ -69,6 +69,6 @@ Kapsel 是用 **AwAUI + AwA.Arc** 构建的桌面打包工具。开发者打开�
 | 首版 · 自动化 | [CLI 和 GitHub Actions](../README.zh-CN.md#跳过界面直接打包) | 终端与 GUI 共用方案、校验和打包核心；按目标分配 runner，失败返回非零退出码 |
 | 0.1.3 · 构建环境与多架构 | [工具链检查与架构路由](packaging.md#构建环境与架构) | 工作台、CLI、CI 使用同一套检测规则；检查 PE / ELF 架构及 Universal 的两个切片 |
 | 0.1.4 · Windows 签名与更新 | [本机证书及更新渠道](packaging.md#证书和更新渠道) | 证书别名与 CI 隔离、验证签名、发布不可变包、HTTPS 回查与升级验收 |
-| 后续扩展 | PKG、RPM | 每个新增目标需真实样例、可重复构建环境和安装或升级验证 |
+| 后续扩展 | PKG | 每个新增目标需真实样例、可重复构建环境和安装或升级验证 |
 
 首轮可用性观察：让开发者在不查看文档的情况下给 Leaf 配置选装帮助、预览最小安装、找出绿色版缺少的资源。若将安装占用误读为下载大小，或误以为本机可生成所有包，优先调整对应界面。

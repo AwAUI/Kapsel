@@ -77,8 +77,7 @@ public sealed partial class Builder
             await TarFile.CreateFromDirectoryAsync(pub, gzip, false, token); return;
         }
         var root = Path.Combine(stage, "AppDir");
-        var deb = t.Format == "deb";
-        var slug = deb ? t.PackageName! : P.Id;
+        var slug = t.IsLinuxPackage ? t.PackageName! : P.Id;
         var apps = Path.Combine(root, "usr", "share", "applications");
         var bin = Path.Combine(root, "usr", "bin");
         var lib = Path.Combine(root, "usr", "lib", slug);
@@ -92,12 +91,26 @@ public sealed partial class Builder
             var icons = Path.Combine(root, "usr", "share", "pixmaps"); Directory.CreateDirectory(icons);
             File.Copy(Planning.Resolve(_work.Directory, P.Icon), Path.Combine(icons, slug + ".png"));
         }
-        if (deb)
+        if (t.IsLinuxPackage && (P.Publisher + t.Maintainer + t.Description).Any(char.IsControl)) throw new InvalidDataException("DEB 和 RPM 字段不得包含控制字符");
+        if (t.Format == "deb")
         {
-            if ((t.Maintainer + t.Description).Any(char.IsControl)) throw new InvalidDataException("DEB 字段不得包含控制字符");
             Directory.CreateDirectory(Path.Combine(root, "DEBIAN"));
-            File.WriteAllText(Path.Combine(root, "DEBIAN", "control"), $"Package: {slug}\nVersion: {P.Version}-{t.Revision}\nArchitecture: {(t.Architecture == "arm64" ? "arm64" : "amd64")}\nMaintainer: {t.Maintainer}\nDescription: {t.Description}\n");
+            File.WriteAllText(Path.Combine(root, "DEBIAN", "control"), LinuxPackages.DebControl(R, t));
             await Run(t, "dpkg-deb", ["--build", "--root-owner-group", root, result], token);
+        }
+        else if (t.Format == "rpm")
+        {
+            // rpmbuild scripts mishandle some paths, so keep its work tree out of the user's output folder.
+            var top = Directory.CreateTempSubdirectory("kapsel-rpm-").FullName;
+            try
+            {
+                var spec = Path.Combine(top, "package.spec");
+                File.WriteAllText(spec, LinuxPackages.RpmSpec(R, t, root));
+                await Run(t, "rpmbuild", ["-bb", "--target", t.Architecture == "arm64" ? "aarch64" : "x86_64", "--define", "_topdir " + top,
+                    "--define", "_rpmdir " + top, "--define", "_rpmfilename package.rpm", spec], token);
+                File.Move(Path.Combine(top, "package.rpm"), result);
+            }
+            finally { Directory.Delete(top, true); }
         }
         else
         {

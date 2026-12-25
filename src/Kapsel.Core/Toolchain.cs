@@ -47,6 +47,7 @@ public static class Toolchain
         "xcrun" or "lipo" or "clang" when OperatingSystem.IsMacOS() => (id == "lipo" ? "lipo · Universal" : id, "安装或修复 Xcode 命令行工具。", "xcode-select --install"),
         "clang" or "objcopy" => (id, "在 Linux 构建机安装 LLVM、binutils 和 zlib 开发包（以下为 Ubuntu 示例）。", "sudo apt install clang binutils zlib1g-dev"),
         "dpkg-deb" => ("dpkg-deb", "在 Debian / Ubuntu 上安装 dpkg。", "sudo apt install dpkg"),
+        "rpmbuild" => ("rpmbuild", "安装 RPM 打包工具：Fedora 上为 rpm-build，Debian / Ubuntu 上为 rpm。", File.Exists("/etc/debian_version") ? "sudo apt install rpm" : "sudo dnf install rpm-build"),
         "appimagetool" => ("AppImageTool", "安装与构建机架构匹配的 appimagetool 并加入 PATH。", "https://github.com/AppImage/appimagetool/releases"),
         "android-sdk" or "apksigner" => (id == "android-sdk" ? "Android SDK" : "Android · apksigner", "在 Android SDK Manager 中安装 SDK Platform 和 Build-Tools，设置 ANDROID_HOME。", "https://developer.android.com/studio"),
         "java" or "javac" or "jarsigner" => ("JDK · " + id, "安装与 .NET Android 兼容的 JDK，设置 JAVA_HOME 并将 bin 加入 PATH。", "https://learn.microsoft.com/java/openjdk/download"),
@@ -168,7 +169,7 @@ public static class Toolchain
                     if (!Version.TryParse(version.Split('-')[0], out _)) problem = "没有可用的 .NET SDK。";
                 }
                 else if (id == "lipo") path = await Query("xcrun", "--find", "lipo");
-                else if (id is "gh" or "clang" or "java" or "javac" or "xcodebuild" or "dpkg-deb" or "objcopy")
+                else if (id is "gh" or "clang" or "java" or "javac" or "xcodebuild" or "dpkg-deb" or "rpmbuild" or "objcopy")
                     version = (await Query(id, id is "java" or "javac" or "xcodebuild" ? "-version" : "--version")).Split('\n')[0].Trim();
                 else if (id == "ISCC")
                 {

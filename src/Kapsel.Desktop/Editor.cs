@@ -64,6 +64,7 @@ public partial class MainPage
             Heading("应用信息"),Pair(Grow(Edit("应用名称",product.Name,s=>product.Name=s,error:Planning.ValidName(product.Name)?null:"请填写有效名称")),Grow(Edit("版本",product.Version,s=>product.Version=s,"1.0.0",Version.TryParse(product.Version,out _)?null:"格式如 1.0.0"))),
             Pair(Grow(Edit("应用 ID",product.Id,s=>product.Id=s,"com.example.app",Planning.IsId(product.Id)?null:"请填写有效的应用 ID")),Grow(Edit("发布者",product.Publisher,s=>product.Publisher=s))),
             Pair(Grow(Field("图标文件",PathField(product.Icon,s=>{product.Icon=s;Changed();}))),Grow(Field("许可协议",PathField(product.License,s=>{product.License=s;Changed(true);})))),
+            Edit("许可证标识（SPDX，RPM 必填）",product.LicenseId,s=>product.LicenseId=string.IsNullOrWhiteSpace(s)?null:s,"如 MIT 或 LicenseRef-Proprietary"),
             Line(),Spread(Heading("应用入口"),Tabs(id,s=>{_entry=s;Refresh();},Entries)),
             Field("入口项目 · .csproj",PathField(entry?.Path,s=>SetEntry(id,s)))
         };
@@ -181,10 +182,14 @@ public partial class MainPage
                 Grow(Edit("上次发布构建号（选填）", project.LastReleasedBuild, s => project.LastReleasedBuild = string.IsNullOrWhiteSpace(s) ? null : s, "填写后校验递增"))));
             inputs.Add(Caption("同一移动平台的渠道共用版本信息。上次发布值由你填写，不会自动查询商店。"));
         }
-        if (t.Format == "deb")
+        if (t.IsLinuxPackage)
         {
             inputs.Add(Pair(Grow(Edit("包名", t.PackageName, s => t.PackageName = s)), Grow(Number("修订号", t.Revision, n => t.Revision = n))));
-            inputs.Add(Edit("维护者", t.Maintainer, s => t.Maintainer = s)); inputs.Add(Edit("描述", t.Description, s => t.Description = s));
+            if (t.Format == "deb") inputs.Add(Edit("维护者", t.Maintainer, s => t.Maintainer = s));
+            inputs.Add(Edit("描述", t.Description, s => t.Description = s));
+            // Split without trimming, so a comma typed at the end of the field is not lost.
+            inputs.Add(Edit("系统依赖（用逗号分隔）", t.Depends == null ? null : string.Join(",", t.Depends), s => t.Depends = string.IsNullOrWhiteSpace(s) ? null : [.. s.Split(',')], "留空使用 AwAUI 默认运行库"));
+            inputs.Add(Caption("默认运行库：" + string.Join("、", LinuxPackages.Defaults(t.Format))));
         }
         if (t.Platform != "linux")
         {

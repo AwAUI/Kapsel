@@ -91,6 +91,8 @@ public sealed class Product : Extensible
     public string Id { get; set; } = "";
     public string? Icon { get; set; }
     public string? License { get; set; }
+    // SPDX expression. License above is the path of the text shown by the installer.
+    public string? LicenseId { get; set; }
 }
 
 public sealed class PublishOptions : Extensible
@@ -137,12 +139,15 @@ public sealed class Target : Extensible
     public int? Revision { get; set; }
     public string? Maintainer { get; set; }
     public string? Description { get; set; }
+    // DEB / RPM runtime dependencies. Null uses LinuxPackages.Defaults, [] declares none.
+    public List<string>? Depends { get; set; }
     [JsonIgnore] public string Key => $"{Rid}:{Format}" + (Channel is null ? "" : $":{Channel}");
     [JsonIgnore] public string Architecture => Info.Architecture;
     [JsonIgnore] public bool Universal => Rid == "osx-universal";
     public string AppInstallerName(Recipe recipe) => $"{recipe.Product.Name}-{Architecture}.appinstaller";
     public string InstallationName(Recipe recipe) => recipe.Product.Name + (Rid == "win-arm64" ? " (ARM64)" : "");
     [JsonIgnore] public bool IsSetup => Format == "setupExe";
+    [JsonIgnore] public bool IsLinuxPackage => Format is "deb" or "rpm";
     [JsonIgnore] public string Platform => Rid.Split('-')[0];
     [JsonIgnore] public string EntryId => Platform is "android" or "ios" ? Platform : "desktop";
     [JsonIgnore] public string Shortcut => Tasks?.GetValueOrDefault("desktopShortcut") ?? "hidden";
