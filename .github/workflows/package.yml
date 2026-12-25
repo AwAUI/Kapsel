@@ -53,7 +53,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-x64:portableExe --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -92,7 +92,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-x64:portableZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -131,7 +131,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-arm64:portableExe --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -170,7 +170,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-arm64:portableZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -209,7 +209,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-arm64:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -248,7 +248,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-x64:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -287,7 +287,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-universal:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -326,7 +326,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target linux-x64:tarGz --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -365,7 +365,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target linux-arm64:tarGz --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -384,5 +384,167 @@ jobs:
         if: inputs.doctor_only != true
         with:
           name: linux-arm64-tarGz
+          path: kapsel-output-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+  linux-x64-deb:
+    if: >-
+      (inputs.target == '' || inputs.target == 'linux-x64:deb') &&
+      (inputs.arch == '' || inputs.arch == 'all' || inputs.arch == 'x64') &&
+      (inputs.executor == '' || inputs.executor == 'github') &&
+      (inputs.expected_commit == '' || inputs.expected_commit == github.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
+      - name: Install local Kapsel CLI
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
+      - run: ./.tools/kapsel doctor --config kapsel.json --target linux-x64:deb --executor local --ci
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel check --config kapsel.json --target linux-x64:deb --executor local --ci
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel build --config kapsel.json --target linux-x64:deb --executor local --ci --output kapsel-output-${{ github.run_id }}-${{ github.run_attempt }} --json
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.doctor_only != true
+        with:
+          name: linux-x64-deb
+          path: kapsel-output-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+  linux-x64-rpm:
+    if: >-
+      (inputs.target == '' || inputs.target == 'linux-x64:rpm') &&
+      (inputs.arch == '' || inputs.arch == 'all' || inputs.arch == 'x64') &&
+      (inputs.executor == '' || inputs.executor == 'github') &&
+      (inputs.expected_commit == '' || inputs.expected_commit == github.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
+      - name: Install local Kapsel CLI
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
+      - name: Install rpmbuild
+        if: inputs.doctor_only != true && runner.environment == 'github-hosted'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: ./.tools/kapsel doctor --config kapsel.json --target linux-x64:rpm --executor local --ci
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel check --config kapsel.json --target linux-x64:rpm --executor local --ci
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel build --config kapsel.json --target linux-x64:rpm --executor local --ci --output kapsel-output-${{ github.run_id }}-${{ github.run_attempt }} --json
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.doctor_only != true
+        with:
+          name: linux-x64-rpm
+          path: kapsel-output-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+  linux-arm64-deb:
+    if: >-
+      (inputs.target == '' || inputs.target == 'linux-arm64:deb') &&
+      (inputs.arch == '' || inputs.arch == 'all' || inputs.arch == 'arm64') &&
+      (inputs.executor == '' || inputs.executor == 'github') &&
+      (inputs.expected_commit == '' || inputs.expected_commit == github.sha)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
+      - name: Install local Kapsel CLI
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
+      - run: ./.tools/kapsel doctor --config kapsel.json --target linux-arm64:deb --executor local --ci
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel check --config kapsel.json --target linux-arm64:deb --executor local --ci
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel build --config kapsel.json --target linux-arm64:deb --executor local --ci --output kapsel-output-${{ github.run_id }}-${{ github.run_attempt }} --json
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.doctor_only != true
+        with:
+          name: linux-arm64-deb
+          path: kapsel-output-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+  linux-arm64-rpm:
+    if: >-
+      (inputs.target == '' || inputs.target == 'linux-arm64:rpm') &&
+      (inputs.arch == '' || inputs.arch == 'all' || inputs.arch == 'arm64') &&
+      (inputs.executor == '' || inputs.executor == 'github') &&
+      (inputs.expected_commit == '' || inputs.expected_commit == github.sha)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
+      - name: Install local Kapsel CLI
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
+      - name: Install rpmbuild
+        if: inputs.doctor_only != true && runner.environment == 'github-hosted'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: ./.tools/kapsel doctor --config kapsel.json --target linux-arm64:rpm --executor local --ci
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel check --config kapsel.json --target linux-arm64:rpm --executor local --ci
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - run: ./.tools/kapsel build --config kapsel.json --target linux-arm64:rpm --executor local --ci --output kapsel-output-${{ github.run_id }}-${{ github.run_attempt }} --json
+        if: inputs.doctor_only != true
+        env:
+          KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
+          KAPSEL_CI_MODE: ${{ inputs.publish_mode }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.doctor_only != true
+        with:
+          name: linux-arm64-rpm
           path: kapsel-output-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error

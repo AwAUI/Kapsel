@@ -7,7 +7,7 @@ Kapsel builds distributable packages for AwAUI applications from a saved `kapsel
 Place the tool package in `.github/kapsel/`, then install from that local feed:
 
 ```sh
-dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
 ```
 
 Use `./.tools/kapsel` (Windows: `./.tools/kapsel.exe`) or add `.tools` to your `PATH`.

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "projects": { "desktop": { "path": "src/Kapsel.Desktop/Kapsel.Desktop.csproj", "framework": "net10.0" } },
   "product": {
-    "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.4", "publisher": "AwA",
+    "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.5", "publisher": "AwA",
     "icon": "src/Kapsel.Desktop/Assets/Kapsel.png"
   },
   "publish": { "configuration": "Release", "mode": "selfContained" },
