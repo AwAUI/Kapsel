@@ -202,7 +202,7 @@ kapsel updates verify --config kapsel.windows.json --target win-x64:msix --input
 
 `doctor_only` 优先，跳过上述操作。仅允许受信任分支和维护者使用发布节点。回查失败不会自动将用户降级；根据日志检查站点路径、缓存和证书，再重试同一交付。
 
-[本仓库打包工作流](.github/workflows/package.yml)支持手动触发和 `v*` 标签。它在 Windows、macOS、Ubuntu 分别构建本仓库的 Windows 绿色 EXE、便携 ZIP、三种 Mac ZIP 和 Linux tar.gz。手动触发时可用 `arch` 与 `target` 筛选、覆盖桌面发布模式或选择已声明的自托管 Runner。每个 job 从源码打包并安装 CLI，依次运行 `doctor`、`check`、`build` 并独立上传产物。勾选 `doctor_only` 可只查看 Runner 的环境检测日志：仍会检出仓库、准备 SDK 和 CLI，但跳过移动工作负载安装、签名配置、应用构建与产物上传。托管 ARM64 标签能否使用取决于仓库和 GitHub 账户；不可用时配置自托管节点。修改方案后用 `dotnet run --project src/Kapsel.Cli -- workflow --source > .github/workflows/package.yml` 重新生成。另有 [PR 验证工作流](.github/workflows/check.yml)。
+[本仓库打包工作流](.github/workflows/package.yml)支持手动触发和 `v*` 标签。它在 Windows、macOS、Ubuntu 分别构建本仓库的 Windows 绿色 EXE、便携 ZIP、三种 Mac ZIP，以及 Linux tar.gz、DEB 和 RPM。手动触发时可用 `arch` 与 `target` 筛选、覆盖桌面发布模式或选择已声明的自托管 Runner。每个 job 从源码打包并安装 CLI，依次运行 `doctor`、`check`、`build` 并独立上传产物。勾选 `doctor_only` 可只查看 Runner 的环境检测日志：仍会检出仓库、准备 SDK 和 CLI，但跳过移动工作负载安装、签名配置、应用构建与产物上传。托管 ARM64 标签能否使用取决于仓库和 GitHub 账户；不可用时配置自托管节点。修改方案后用 `dotnet run --project src/Kapsel.Cli -- workflow --source > .github/workflows/package.yml` 重新生成。另有 [PR 验证工作流](.github/workflows/check.yml)。
 
 导出含 `setupExe` 的工作流时，GitHub 托管的安装版 job 会下载固定版本的 Inno Setup 6.7.4，核对 SHA-256 和 Authenticode 发布者后才会在临时 Runner 上安装。自托管节点和 `doctor_only` 不会自动安装。Windows 专用示例可用 `kapsel workflow --source --config kapsel.windows.json --output .github/workflows/windows.yml` 生成，若没有发布证书，请只导出已就绪的安装版目标（重复指定 `--target`），避免标签构建触发未配置的 MSIX 签名。
 

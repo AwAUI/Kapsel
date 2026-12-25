@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
   "projects": { "desktop": { "path": "src/Kapsel.Desktop/Kapsel.Desktop.csproj", "framework": "net10.0" } },
-  "product": { "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.5", "publisher": "AwA" },
+  "product": {
+    "id": "com.awaui.kapsel", "name": "Kapsel", "version": "0.1.5", "publisher": "AwA",
+    "icon": "src/Kapsel.Desktop/Assets/Kapsel.png", "licenseId": "MIT"
+  },
   "publish": { "configuration": "Release", "mode": "selfContained" },
   "components": [],
   "targets": [
@@ -13,6 +16,10 @@
     { "format": "macZip", "rid": "osx-x64", "include": [] },
     { "format": "macZip", "rid": "osx-universal", "include": [] },
     { "format": "tarGz", "rid": "linux-x64", "include": [] },
-    { "format": "tarGz", "rid": "linux-arm64", "include": [] }
+    { "format": "tarGz", "rid": "linux-arm64", "include": [] },
+    { "format": "deb", "rid": "linux-x64", "include": [], "packageName": "kapsel", "revision": 1, "maintainer": "AwAUI <support@awaui.com>", "description": "Packaging workbench for AwAUI apps" },
+    { "format": "rpm", "rid": "linux-x64", "include": [], "packageName": "kapsel", "revision": 1, "description": "Packaging workbench for AwAUI apps" },
+    { "format": "deb", "rid": "linux-arm64", "include": [], "packageName": "kapsel", "revision": 1, "maintainer": "AwAUI <support@awaui.com>", "description": "Packaging workbench for AwAUI apps" },
+    { "format": "rpm", "rid": "linux-arm64", "include": [], "packageName": "kapsel", "revision": 1, "description": "Packaging workbench for AwAUI apps" }
   ]
 }
