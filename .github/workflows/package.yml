@@ -53,7 +53,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-x64:portableExe --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -92,7 +92,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-x64:portableZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -131,7 +131,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-arm64:portableExe --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -170,7 +170,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target win-arm64:portableZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -209,7 +209,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-arm64:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -248,7 +248,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-x64:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -287,7 +287,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target osx-universal:macZip --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -326,7 +326,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target linux-x64:tarGz --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}
@@ -365,7 +365,7 @@ jobs:
             11.0.x
       - run: dotnet pack src/Kapsel.Cli -c Release -o .github/kapsel
       - name: Install local Kapsel CLI
-        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.4
+        run: dotnet tool install Kapsel.Cli --tool-path .tools --source .github/kapsel --version 0.1.5
       - run: ./.tools/kapsel doctor --config kapsel.json --target linux-arm64:tarGz --executor local --ci
         env:
           KAPSEL_CI_RECIPE: ${{ inputs.recipe_hash }}

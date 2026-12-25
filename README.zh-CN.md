@@ -38,7 +38,7 @@ CLI 仅引用 `Kapsel.Core`，不加载图形界面或桌面运行时。可从�
 ```sh
 dotnet run --project src/Kapsel.Cli -- list
 dotnet pack src/Kapsel.Cli -c Release -o artifacts/tools
-dotnet tool install Kapsel.Cli --tool-path .tools --source artifacts/tools --version 0.1.4
+dotnet tool install Kapsel.Cli --tool-path .tools --source artifacts/tools --version 0.1.5
 ./.tools/kapsel plan --config kapsel.json --json
 ./.tools/kapsel check --target osx-arm64:macZip
 ./.tools/kapsel build --target osx-arm64:macZip --output artifacts --json
@@ -208,7 +208,7 @@ kapsel updates verify --config kapsel.windows.json --target win-x64:msix --input
 
 在**其它应用仓库**中使用：
 
-1. 将保存好的 `kapsel.json` 放在仓库根目录或应用子目录。把本地打出的 `Kapsel.Cli.0.1.4.nupkg` 放到该仓库的 `.github/kapsel/`，CLI 从此本地源安装，不依赖尚未发布的公共 NuGet 包。
+1. 将保存好的 `kapsel.json` 放在仓库根目录或应用子目录。把本地打出的 `Kapsel.Cli.0.1.5.nupkg` 放到该仓库的 `.github/kapsel/`，CLI 从此本地源安装，不依赖尚未发布的公共 NuGet 包。
 2. 在工作台“CLI 与 CI → GitHub Actions”关闭“从仓库中的 src/Kapsel.Cli 构建工具”，导出到 `.github/workflows/package.yml`。工作台会从 `.git` 自动识别仓库根目录，也可手动更改。CLI 示例：在应用仓库根目录运行 `kapsel workflow --config src/App/kapsel.json --output .github/workflows/package.yml`。文件名应与 `remote.workflow` 一致。APP、IPA（含 `.xcarchive`）和 AppImage 由 `build --ci` 封装成 `delivery.tar.gz`；工作流只上传归档和 `manifest.json`。使用旧版模板时请重新生成工作流。
 3. 在目标详情分别设置发布模式和构建位置；自托管只生成固定 OS / 架构 / 标签的 runner selector，不启用 Kapsel 自制远程执行服务。再按实际目标配置外部工具、证书与 Secrets，并提交方案、工具包及工作流。签名目标需要在受信任的 runner 上预装证书或通过自有步骤配置密钥库；模板只引用别名对应的 Secrets，不会自动分发密钥。不要把密码、证书私钥、描述文件提交到仓库。
 
@@ -234,7 +234,7 @@ python3 tests/package_smoke.py
 # 需要本机 NativeAOT 工具链；在当前系统另外构建并启动一个原生程序
 python3 tests/package_smoke.py --native-aot
 # 测试机无需检出仓库：仅复制测试脚本和可信工具包，在临时目录安装 CLI，仍需要对应 .NET SDK 和工具链
-python package_smoke.py --cli-package Kapsel.Cli.0.1.4.nupkg --native-aot
+python package_smoke.py --cli-package Kapsel.Cli.0.1.5.nupkg --native-aot
 # Windows SDK 集成：仅在临时目录使用一次性证书，不导入证书库，不安装 MSIX
 dotnet run -c Release --project tests/Kapsel.Tests -- --windows-msix-smoke
 # 仅限隔离的 Windows x64 测试桌面，以管理员身份运行。临时信任生成的代码签名叶证书，实际安装、升级、卸载并移除信任
