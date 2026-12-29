@@ -75,8 +75,8 @@ public sealed partial class Builder
             System.Globalization.CultureInfo.InvariantCulture, out seconds) || seconds > 8589934591L))
             throw new InvalidDataException("SOURCE_DATE_EPOCH 需要 0 到 8589934591 之间的 Unix 秒数。");
         var stamp = DateTimeOffset.FromUnixTimeSeconds(seconds);
-        // GNU supports long paths without process-specific PAX header names.
-        await using var writer = new TarWriter(output, TarEntryFormat.Gnu, leaveOpen: true);
+        // Avoid process-specific PAX header names. TarWriter uses each entry’s own format.
+        await using var writer = new TarWriter(output, TarEntryFormat.Ustar, leaveOpen: true);
         await AddDirectory(new DirectoryInfo(root));
 
         async Task AddDirectory(DirectoryInfo directory)
@@ -88,12 +88,19 @@ public sealed partial class Builder
                 var kind = link != null ? TarEntryType.SymbolicLink :
                     file is DirectoryInfo ? TarEntryType.Directory : TarEntryType.RegularFile;
                 var name = Path.GetRelativePath(root, file.FullName).Replace(Path.DirectorySeparatorChar, '/');
-                var entry = new GnuTarEntry(kind, name)
+                // Python tarfile treats GNU atime as a USTAR path prefix on ordinary entries.
+                // Use GNU long-name records only when a name or link exceeds the USTAR field.
+                PosixTarEntry entry;
+                if (System.Text.Encoding.UTF8.GetByteCount(name) > 100 ||
+                    link != null && System.Text.Encoding.UTF8.GetByteCount(link) > 100)
                 {
-                    ModificationTime = stamp, AccessTime = stamp, ChangeTime = stamp,
-                    Mode = link != null ? (UnixFileMode)511 : file.UnixFileMode,
-                    Uid = 0, Gid = 0, UserName = "", GroupName = ""
-                };
+                    entry = new GnuTarEntry(kind, name) { AccessTime = stamp, ChangeTime = stamp };
+                }
+                else entry = new UstarTarEntry(kind, name);
+                entry.ModificationTime = stamp;
+                entry.Mode = link != null ? (UnixFileMode)511 : file.UnixFileMode;
+                entry.Uid = entry.Gid = 0;
+                entry.UserName = entry.GroupName = "";
                 if (link != null) entry.LinkName = link;
                 await using var data = kind == TarEntryType.RegularFile ? File.OpenRead(file.FullName) : null;
                 if (data != null) entry.DataStream = data;

@@ -60,7 +60,8 @@ static class IssueChecks
                 var rebuilt = await Archive();
                 Expect(bytes.SequenceEqual(rebuilt), "Stable tar");
                 using var reader = new TarReader(new MemoryStream(bytes));
-                Expect(reader.GetNextEntry()?.ModificationTime.ToUnixTimeSeconds() == 1700000000 &&
+                var first = reader.GetNextEntry();
+                Expect(first?.Format == TarEntryFormat.Ustar && first.ModificationTime.ToUnixTimeSeconds() == 1700000000 &&
                     reader.GetNextEntry()?.LinkName == Path.GetFileName(path) &&
                     reader.GetNextEntry()?.Name == Path.GetFileName(path), "Tar metadata, order and links");
             }
