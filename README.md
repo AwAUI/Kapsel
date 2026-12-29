@@ -1,6 +1,6 @@
 # Kapsel
 
-[简体中文](README.zh-CN.md) · [CLI reference](src/Kapsel.Cli/README.md) · [MIT license](LICENSE)
+[简体中文](README.zh-CN.md) · [CLI reference](src/Kapsel.Cli/README.md) · [MIT license](LICENSE) · [Changelog](CHANGELOG.md)
 
 Kapsel packages [AwAUI](https://github.com/AwAUI/AwAUI) applications for Windows, macOS, Linux, Android and iOS. Configure an installer in the desktop workbench, then build it locally or in GitHub Actions using the same [`kapsel.json`](kapsel.json) file.
 
