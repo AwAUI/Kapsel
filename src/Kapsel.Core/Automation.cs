@@ -140,7 +140,31 @@ public static class Automation
                 sb.AppendLine("      - run: dotnet workload install " + t.EntryId);
                 sb.AppendLine("        if: inputs.doctor_only != true");
             }
-            if (t.Format == "appImage") sb.AppendLine("      # Install a verified appimagetool on PATH before this step.");
+            if (t.Format == "appImage" && executor == "github")
+            {
+                var arm = t.Architecture == "arm64";
+                var arch = arm ? "aarch64" : "x86_64";
+                var digest = arm ? "f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158"
+                                 : "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0";
+                sb.AppendLine($"""
+                          - name: Prepare appimagetool 1.9.1
+                            if: inputs.doctor_only != true && runner.environment == 'github-hosted'
+                            shell: bash
+                            run: |
+                              set -euo pipefail
+                              if ! command -v file || ! command -v desktop-file-validate; then
+                                sudo apt-get update
+                                sudo apt-get install -y file desktop-file-utils
+                              fi
+                              cd "$(mktemp -d "$RUNNER_TEMP/appimage.XXXXXXXX")"
+                              curl -fsSL --retry 3 https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-{arch}.AppImage -o appimagetool
+                              echo '{digest}  appimagetool' | sha256sum -c -
+                              chmod +x appimagetool
+                              APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --version
+                              echo "$PWD" >> "$GITHUB_PATH"
+                              echo 'APPIMAGE_EXTRACT_AND_RUN=1' >> "$GITHUB_ENV"
+                    """);
+            }
             if (t.Format == "rpm" && executor == "github")
             {
                 sb.AppendLine("      - name: Install rpmbuild");

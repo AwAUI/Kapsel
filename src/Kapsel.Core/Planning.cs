@@ -104,7 +104,7 @@ public static partial class Planning
         if (!IsId(p.Id)) Error(Section.Project, "请填写有效的应用 ID");
         if (!Version.TryParse(p.Version, out _) || !IsId(p.Version)) Error(Section.Project, "请填写数字版本，如 1.4.0");
         if (r.Publish.Configuration is not ("Release" or "Debug") || !IsMode(r.Publish.Mode)) Error(Section.Project, "请检查构建配置和发布模式");
-        if (t.EntryId == "desktop" ? !IsMode(route.Mode) || t.PublishMode != null && !IsMode(t.PublishMode) : t.PublishMode != null || w.ModeOverride != null)
+        if (t.EntryId == "desktop" ? !IsMode(route.Mode) || t.PublishMode != null && !IsMode(t.PublishMode) : t.PublishMode != null)
             Error(Section.Targets, "发布模式仅适用于桌面目标，支持自包含、单文件和 NativeAOT");
         if (!string.IsNullOrEmpty(p.Icon)) FileCheck(p.Icon, Section.Project, "应用图标");
         if (t.Format is "msix" or "appImage" && p.Icon?.EndsWith(".png", StringComparison.OrdinalIgnoreCase) != true) Error(Section.Project, "此格式需要 PNG 图标");
@@ -119,7 +119,7 @@ public static partial class Planning
         {
             FileCheck(e.Path, Section.Project, "入口项目");
             if (!e.Path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || e.Framework is { Length: > 0 } && (!IsId(e.Framework) || Projects.Kind(e.Framework) != t.EntryId)) Error(Section.Project, "请检查入口项目和目标框架");
-            if (checkMachine && SafePath(e.Path))
+            if (!w.Sample && !route.Remote && SafePath(e.Path))
             {
                 try
                 {
@@ -180,7 +180,7 @@ public static partial class Planning
         if (t.Format == "rpm")
         {
             if (!Regex.IsMatch(t.PackageName ?? "", @"\A[a-zA-Z0-9][a-zA-Z0-9+._-]+\z") || t.Revision is not > 0 || string.IsNullOrWhiteSpace(t.Description) || t.Description.TrimStart().StartsWith('%')) Error(Section.Signing, "请检查 RPM 包名、描述与修订号");
-            if (!Regex.IsMatch(p.LicenseId ?? "", @"\A[a-zA-Z0-9(][a-zA-Z0-9.+() -]*\z")) Error(Section.Project, "RPM 需要 SPDX 许可证标识，如 MIT；专有软件可填 LicenseRef-Proprietary");
+            if (!Spdx.Valid(p.LicenseId)) Error(Section.Project, "RPM 需要有效的 SPDX 许可证表达式，如 MIT OR Apache-2.0；专有软件可填 LicenseRef-Proprietary");
         }
         if (t.Depends != null && !t.IsLinuxPackage) Error(Section.Signing, "只有 DEB 和 RPM 支持声明系统依赖");
         else if (t.Depends?.Any(d => !LinuxPackages.ValidDependency(d)) == true) Error(Section.Signing, "请检查系统依赖：每项填写一个包或条件，不能为空或包含逗号、百分号");

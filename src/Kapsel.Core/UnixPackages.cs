@@ -68,13 +68,49 @@ public sealed partial class Builder
         foreach (var lib in Directory.GetFiles(macos, "*.dylib"))
             File.CreateSymbolicLink(Path.Combine(managed, Path.GetFileName(lib)), Path.GetRelativePath(managed, lib));
     }
+    internal static async Task WriteTar(string root, Stream output, string? epoch, CancellationToken token)
+    {
+        long seconds = 0;
+        if (!string.IsNullOrEmpty(epoch) && (!long.TryParse(epoch, System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out seconds) || seconds > 8589934591L))
+            throw new InvalidDataException("SOURCE_DATE_EPOCH 需要 0 到 8589934591 之间的 Unix 秒数。");
+        var stamp = DateTimeOffset.FromUnixTimeSeconds(seconds);
+        // GNU supports long paths without process-specific PAX header names.
+        await using var writer = new TarWriter(output, TarEntryFormat.Gnu, leaveOpen: true);
+        await AddDirectory(new DirectoryInfo(root));
+
+        async Task AddDirectory(DirectoryInfo directory)
+        {
+            foreach (var file in directory.EnumerateFileSystemInfos().OrderBy(f => f.Name, StringComparer.Ordinal))
+            {
+                token.ThrowIfCancellationRequested();
+                var link = file.LinkTarget;
+                var kind = link != null ? TarEntryType.SymbolicLink :
+                    file is DirectoryInfo ? TarEntryType.Directory : TarEntryType.RegularFile;
+                var name = Path.GetRelativePath(root, file.FullName).Replace(Path.DirectorySeparatorChar, '/');
+                var entry = new GnuTarEntry(kind, name)
+                {
+                    ModificationTime = stamp, AccessTime = stamp, ChangeTime = stamp,
+                    Mode = link != null ? (UnixFileMode)511 : file.UnixFileMode,
+                    Uid = 0, Gid = 0, UserName = "", GroupName = ""
+                };
+                if (link != null) entry.LinkName = link;
+                await using var data = kind == TarEntryType.RegularFile ? File.OpenRead(file.FullName) : null;
+                if (data != null) entry.DataStream = data;
+                await writer.WriteEntryAsync(entry, token);
+                if (kind == TarEntryType.Directory) await AddDirectory((DirectoryInfo)file);
+            }
+        }
+    }
+
     async Task Linux(Target t, string stage, string pub, string result, string exe, CancellationToken token)
     {
         if (t.Format == "tarGz")
         {
             await using var stream = File.Create(result);
             await using var gzip = new GZipStream(stream, CompressionLevel.Optimal);
-            await TarFile.CreateFromDirectoryAsync(pub, gzip, false, token); return;
+            await WriteTar(pub, gzip, Environment.GetEnvironmentVariable("SOURCE_DATE_EPOCH"), token);
+            return;
         }
         var root = Path.Combine(stage, "AppDir");
         var slug = t.IsLinuxPackage ? t.PackageName! : P.Id;

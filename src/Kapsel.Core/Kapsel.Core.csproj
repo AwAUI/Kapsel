@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="Kapsel.Tests" />
+    <EmbeddedResource Include="Spdx*.txt" LogicalName="%(Filename)" />
     <EmbeddedResource Include="PrepareInno.ps1" LogicalName="PrepareInno.ps1" />
   </ItemGroup>
 </Project>

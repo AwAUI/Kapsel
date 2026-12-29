@@ -265,14 +265,30 @@ public sealed partial class Builder
         token.ThrowIfCancellationRequested();
         if (process.ExitCode != 0)
         {
-            var detail = FailureDetail(output, error, directory, sensitive);
+            var detail = FailureDetail(output, error, directory, sensitive, tool == "dotnet");
             throw new IOException($"{tool} 退出码 {process.ExitCode}：{detail}");
         }
         return diagnostic ? output + "\n" + error : output;
     }
-    internal static string FailureDetail(string stdout, string stderr, string root, bool sensitive)
+    internal static string FailureDetail(string stdout, string stderr, string root, bool sensitive, bool publish = false)
     {
-        if (sensitive) return "请检查签名配置和工具链。";
+        if (sensitive)
+        {
+            // Signed publishes may echo arbitrary MSBuild properties. Only expose codes and trusted hints.
+            if (publish)
+            {
+                var codes = System.Text.RegularExpressions.Regex.Matches(stderr + "\n" + stdout,
+                    @"(?i)(?:error|错误)\s+([a-z]{1,12}[0-9]{3,6})\s*[:：]")
+                    .Select(m => m.Groups[1].Value.ToUpperInvariant()).Distinct().Take(8).ToArray();
+                if (codes.Length > 0) return string.Join("；", codes.Select(code => code + (code switch
+                {
+                    "XA0031" or "XA0032" => "：JDK 版本过低，请检查 JAVA_HOME 和 Android 工具链要求。",
+                    "NETSDK1147" => "：缺少所需工作负载，请运行 dotnet workload restore。",
+                    _ => "：请根据错误码检查项目与工具链。"
+                })));
+            }
+            return "请检查签名配置和工具链。";
+        }
         var output = (stderr + "\n" + stdout).Trim();
         var errors = output.Split('\n').Where(s => s.Contains("error ", StringComparison.OrdinalIgnoreCase) || s.Contains("error:", StringComparison.OrdinalIgnoreCase) || s.Contains("错误"));
         var detail = string.Join("\n", errors.Distinct().Take(8));

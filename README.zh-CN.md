@@ -51,7 +51,7 @@ dotnet tool install Kapsel.Cli --tool-path .tools --source artifacts/tools --ver
 | `cert list / bind / unbind / check` | 管理当前 Windows 用户的证书别名；`cert check` 预检代码签名证书与 MSIX 发布者 |
 | `updates check / verify / publish / serve` | 检查线上版本、下载核验、发布到站点目录，或启动仅监听回环地址的只读更新服务 |
 | `init <入口或目录>` | 创建方案；重复 `--target` 可一次选择多种架构和格式；可用 `--config` 指定保存位置，不覆盖已有文件 |
-| `list` / `plan` | 列出目标 ID 与文件名 / 静态校验，`build --dry-run` 同 `plan` |
+| `list` / `plan` | 列出目标 ID 与文件名 / 静态校验，包含本地可读取的入口项目声明（如无条件启用的 PublishAot），不检查本机工具。`build --dry-run` 同 `plan` |
 | `check` | 离线检查构建位置、本机工具和签名变量；远程目标只检查方案及 `gh` 是否存在，不验证远程证书或 Runner |
 | `probe` | 通过 GitHub CLI 检查账号、工作流状态及分支或标签对应的提交。支持 `--json`，不会派发工作流 |
 | `build` | 对选中的全部目标先检查，再构建；未指定 `--target` 时检查全部目标；目标可按交叉编译能力本机执行或经显式许可派发到远程。重复 `--target` 可多选。`--mode` / `--executor` 为本次 CLI 覆盖；远程 build 必须加 `--allow-remote` |
@@ -97,6 +97,8 @@ kapsel workflow --arch arm64 --output .github/workflows/arm64.yml
 `osx-universal` 是 Kapsel 的组合目标，不是 .NET RID。Kapsel 分别发布 `osx-arm64` 和 `osx-x64`。NativeAOT 用 lipo 合并两份可执行文件和原生库；非原生公共资源须一致。自包含和单文件保留各自的运行时及资源，在同一 `.app` 中装入双架构启动器。两种方式都检查 ARM64 和 x86_64，合并后再签名。Windows/Linux 的 NativeAOT 和 Linux AppImage 默认要求同 CPU 的对应系统构建机；无法满足时可选用远程节点。
 
 ### 交叉发布与 NativeAOT
+
+`--mode` 只覆盖本次选中的桌面目标，移动目标保持原配置。某个目标未就绪时，`check --json` 仍列出各目标结果并返回 2。可重复指定 `--target` 仅检查或构建已就绪的目标。
 
 桌面发布模式与执行位置分开设置。`publish.mode` 为全局默认，目标的 `publishMode` 和命令行的 `--mode` 依次覆盖它。可选 `selfContained`、`singleFile`、`nativeAot`。`portableExe` 会把常规自包含模式调整为单文件，拒绝外置资源；需要附带帮助目录时选 `portableZip`。NativeAOT 不会静默降级。调试符号不复制到发布目录。
 
@@ -202,7 +204,9 @@ kapsel updates verify --config kapsel.windows.json --target win-x64:msix --input
 
 `doctor_only` 优先，跳过上述操作。仅允许受信任分支和维护者使用发布节点。回查失败不会自动将用户降级；根据日志检查站点路径、缓存和证书，再重试同一交付。
 
-[本仓库打包工作流](.github/workflows/package.yml)支持手动触发和 `v*` 标签。它在 Windows、macOS、Ubuntu 分别构建本仓库的 Windows 绿色 EXE、便携 ZIP、三种 Mac ZIP，以及 Linux tar.gz、DEB 和 RPM。手动触发时可用 `arch` 与 `target` 筛选、覆盖桌面发布模式或选择已声明的自托管 Runner。每个 job 从源码打包并安装 CLI，依次运行 `doctor`、`check`、`build` 并独立上传产物。勾选 `doctor_only` 可只查看 Runner 的环境检测日志：仍会检出仓库、准备 SDK 和 CLI，但跳过移动工作负载安装、签名配置、应用构建与产物上传。托管 ARM64 标签能否使用取决于仓库和 GitHub 账户；不可用时配置自托管节点。修改方案后用 `dotnet run --project src/Kapsel.Cli -- workflow --source > .github/workflows/package.yml` 重新生成。另有 [PR 验证工作流](.github/workflows/check.yml)。
+[本仓库打包工作流](.github/workflows/package.yml)支持手动触发和 `v*` 标签。它在 Windows、macOS、Ubuntu 分别构建本仓库的 Windows 绿色 EXE、便携 ZIP、三种 Mac ZIP，以及 Linux tar.gz、AppImage、DEB 和 RPM。手动触发时可用 `arch` 与 `target` 筛选、覆盖桌面发布模式或选择已声明的自托管 Runner。每个 job 从源码打包并安装 CLI，依次运行 `doctor`、`check`、`build` 并独立上传产物。勾选 `doctor_only` 可只查看 Runner 的环境检测日志：仍会检出仓库、准备 SDK 和 CLI，但跳过移动工作负载安装、签名配置、应用构建与产物上传。托管 ARM64 标签能否使用取决于仓库和 GitHub 账户；不可用时配置自托管节点。修改方案后用 `dotnet run --project src/Kapsel.Cli -- workflow --source > .github/workflows/package.yml` 重新生成。另有 [PR 验证工作流](.github/workflows/check.yml)。
+
+导出含 AppImage 的工作流时，GitHub 托管的 Linux 节点在构建前下载匹配架构的 appimagetool 1.9.1，验证 SHA-256，并通过解压运行模式避免依赖 FUSE。自托管节点和 `doctor_only` 跳过安装。已有工作流需要重新导出或手动补充安装步骤。
 
 导出含 `setupExe` 的工作流时，GitHub 托管的安装版 job 会下载固定版本的 Inno Setup 6.7.4，核对 SHA-256 和 Authenticode 发布者后才会在临时 Runner 上安装。自托管节点和 `doctor_only` 不会自动安装。Windows 专用示例可用 `kapsel workflow --source --config kapsel.windows.json --output .github/workflows/windows.yml` 生成，若没有发布证书，请只导出已就绪的安装版目标（重复指定 `--target`），避免标签构建触发未配置的 MSIX 签名。
 
@@ -216,8 +220,10 @@ kapsel updates verify --config kapsel.windows.json --target win-x64:msix --input
 
 - Windows：安装版需 Inno Setup 6.3 或更高的 6.x（`ISCC`），绿色版会拒绝带外置文件的结果。NativeAOT 会按目标架构检查 MSVC 和 Windows SDK 链接库，不能用已安装 `makeappx` 代替。MSIX 需要 Windows SDK 的 `makeappx`、`signtool`、PNG 图标和可信证书。发布者须填写完整证书主题（例如 `CN=Leaf Studio`），格式正确不代表已验证证书身份。更新描述与主包一起交付。
 - macOS：APP / DMG / ZIP 使用本机 `codesign`、`hdiutil`、`ditto`，不填签名配置时仅作本机临时签名。正式签名使用 Hardened Runtime，检测到 CoreCLR 时为应用主程序添加 `allow-jit`，可用目标字段 `entitlements` 指定相对路径的 XML plist。**公证默认关闭**。仅当设置 `notarize: true` 和签名别名，且构建机已配置好钥匙串公证凭据时，构建会向 Apple 提交签名包，等待通过并装订、验证票据。ZIP 会在 APP 装订后重新创建。提交后取消本地构建不撤回服务端请求，请保留日志中的请求 ID。
-- Linux：tar.gz、DEB（`dpkg-deb`）、RPM（`rpmbuild`，Fedora 安装 `rpm-build`，Debian / Ubuntu 安装 `rpm`）、AppImage（需安装 `appimagetool` 并提供 PNG 图标）。RPM 必须在 `product.licenseId` 填写 SPDX 许可证标识。DEB 和 RPM 默认声明 .NET 与 AwAUI 所需的运行库，可用目标的 `depends` 数组整体替换，空数组表示不声明。当前不签名 RPM，也不生成仓库元数据。发行版依赖与系统兼容性要另行测试。
-- Android：单独的 Android 应用项目、.NET Android workload、SDK、JDK、`apksigner` 或 `jarsigner`，签名 APK 或 AAB。iOS：Mac、兼容的 Xcode、iOS workload、开发团队、描述文件和已安装签名身份；按 Ad Hoc / App Store 输出 IPA 和归档，不自动上传。移动应用需能加载对应的离线帮助资源。
+- Linux：tar.gz、DEB（`dpkg-deb`）、RPM（`rpmbuild`，Fedora 安装 `rpm-build`，Debian / Ubuntu 安装 `rpm`）、AppImage（需安装 `appimagetool` 并提供 PNG 图标）。RPM 的 `product.licenseId` 使用 SPDX 表达式，例如 `MIT OR Apache-2.0` 或 `LicenseRef-Proprietary`。离线校验使用 SPDX v3.29.0 标识和例外清单。DEB 和 RPM 默认声明 .NET 与 AwAUI 所需的运行库，可用目标的 `depends` 数组整体替换，空数组表示不声明。当前不签名 RPM，也不生成仓库元数据。发行版依赖与系统兼容性要另行测试。
+- Linux tar.gz：按文件名排序，保留权限和符号链接，统一所有者和时间戳。可设置 `SOURCE_DATE_EPOCH`（非负 Unix 秒，默认 0）。可复现性以发布文件内容、权限和压缩工具链一致为前提，不涵盖其他包格式。
+- Android：通过 `JAVA_HOME` 选择 JDK。`doctor` 按 net10.0-android 和 net11.0-android 分别检查 JDK 17 和 21 的最低要求，不覆盖 workload 的校验。Android 和 iOS 签名发布失败时仅提取可识别的编译错误码并给出提示，原始签名日志不写入报告。
+- 移动端要求：单独的 Android 应用项目、.NET Android workload、SDK、JDK、`apksigner` 或 `jarsigner`，签名 APK 或 AAB。iOS：Mac、兼容的 Xcode、iOS workload、开发团队、描述文件和已安装签名身份；按 Ad Hoc / App Store 输出 IPA 和归档，不自动上传。移动应用需能加载对应的离线帮助资源。
 - 签名别名转为大写，非字母数字替换为 `_`，例如 `android-direct` 使用 `KAPSEL_ANDROID_DIRECT_KEYSTORE`、`_ALIAS`、`_KEY_PASSWORD`、`_STORE_PASSWORD`（同一前缀）。Windows 用 `_THUMBPRINT`，macOS 用 `_IDENTITY`，启用公证还要 `_NOTARY_PROFILE`（`notarytool` 钥匙串配置名称），iOS 用 `_IDENTITY` 和 `_PROVISION`。实际名称见工作台和生成的工作流。
 - Windows x64 实测：使用 .NET SDK 11.0.101、MSVC 14.29 和 Windows SDK 10.0.19041.0 打包并启动 net10.0 示例的自包含 ZIP、单文件 EXE、NativeAOT EXE。已实测 Inno 安装示例的四种帮助/快捷方式组合、升级和卸载保留用户文件。Mac 交叉发布的 Kapsel 经 Windows 封装为两种架构的安装 EXE，x64 实测默认安装、校验文件、启动和卸载。SSH 会话仅检查窗口响应和无窗口工作台交互，不代替可见桌面验收。
 - MSIX：x64 / ARM64 已验证封装、签名、解包与更新描述。Windows x64 交互桌面已通过 `.appinstaller` 回环地址实际安装测试包，Windows 检出新版后，手动触发 `1.0.0.0 → 1.0.1.0` 原地升级。两个版本登记状态均为 `Ok`，安装文件摘要匹配，包系列和 `LocalState` 数据保持不变。已卸载测试包并移除临时信任。见[桌面验收步骤与范围](design/packaging.md#msix-桌面安装与升级)。

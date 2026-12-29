@@ -21,6 +21,7 @@ if (args.Any(arg => arg.StartsWith("--windows-msix-", StringComparison.Ordinal) 
 }
 
 CoreChecks.Run();
+await IssueChecks.Run();
 await RegressionChecks.Run();
 await DeliveryChecks.Run();
 await ArchitectureChecks.Run();

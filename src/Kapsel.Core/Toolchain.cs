@@ -86,6 +86,15 @@ public static class Toolchain
         }
         return null;
     }
+    internal static string? JavaProblem(string? tfm, string? version)
+    {
+        var minimum = FrameworkMajor(tfm) switch { 11 => 21, 10 => 17, _ => 0 };
+        if (minimum == 0 || version == null) return null;
+        var match = System.Text.RegularExpressions.Regex.Match(version, @"[0-9]+");
+        return int.TryParse(match.Value, out int major) && major < minimum
+            ? $"{tfm} 需要 JDK {minimum} 或更新版本，当前为 {major}，请设置 JAVA_HOME。" : null;
+    }
+
     static int FrameworkMajor(string? tfm)
     {
         if (tfm == null || !tfm.StartsWith("net", StringComparison.OrdinalIgnoreCase)) return 0;
@@ -212,6 +221,9 @@ public static class Toolchain
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Xml.XmlException)
                     { issues.Add("无法读取项目的目标框架，请运行 check 检查入口。"); }
                 }
+                if (t.Platform == "android")
+                    foreach (var tool in used.Where(c => c.Id is "java" or "javac"))
+                        if (JavaProblem(tfm, tool.Version) is { } warning) issues.Add(tool.Name + "：" + warning);
                 if (FrameworkMajor(tfm) > sdk.Major) issues.Add("当前 SDK 低于目标框架，请更新 .NET SDK 或调整 global.json。");
             }
             result.Add(new(t.Key, route, used.Select(c => c.Id).ToArray(), issues.ToArray()));
